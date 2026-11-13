@@ -1,8 +1,21 @@
 {
-  "name": "Mevolut",
-  "description": "Manage your money the easy way with Mevolut. Track expenses, send money, and grow your savings – safely and simply. Sign up free today!",
+  "name": "shiny",
+  "description": "SHINY is a contemporary jewellery and accessories store in Algeria, offering rings, necklaces, bracelets and earrings with delivery across all 58 wilayas.",
   "version": "1.0.0",
   "private": true,
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/AbderrahimTafat/shiny.git"
+  },
+  "homepage": "https://shiny.dz",
+  "keywords": [
+    "jewellery",
+    "ecommerce",
+    "nextjs",
+    "algeria",
+    "shiny"
+  ],
   "scripts": {
     "dev": "npm run appinfo && cross-env PORT=6006 NODE_OPTIONS='--no-warnings' next dev",
     "build": "npm run appinfo && next build",

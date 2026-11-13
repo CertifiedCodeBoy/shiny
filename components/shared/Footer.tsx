@@ -10,8 +10,8 @@ export const Footer = ({ className }: { className?: string }) => {
   return (
     <LandingFooter
       className={className}
-      title="Mevolut"
-      description="A simpler way to manage your money"
+      title="SHINY"
+      description="Contemporary jewellery and accessories"
       withBackground
       withBackgroundGlow={false}
       variant="primary"
@@ -21,12 +21,12 @@ export const Footer = ({ className }: { className?: string }) => {
         <div className="flex items-center text-primary-900 dark:text-primary-100 gap-3">
           <Image
             src="/static/images/logo.png"
-            alt="Mevolut logo"
+            alt="SHINY logo"
             width={200}
             height={200}
             className="h-8 w-8 rounded-full"
           />
-          {'Mevolut '}
+          {'SHINY '}
         </div>
       }
     >

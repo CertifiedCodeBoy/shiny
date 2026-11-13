@@ -4,45 +4,62 @@
 /node_modules
 /.pnp
 .pnp.js
+/.npm
 /.yarn/*
 !/.yarn/releases
 !/.yarn/plugins
 !/.yarn/sdks
 
-# testing
-/coverage
-
-# next.js
+# next.js / build output
 /.next/
 /out/
+/build
+/dist/
+/.turbo/
+*.tsbuildinfo
+.eslintcache
+
+# testing
+/coverage
+/playwright-report/
+/test-results/
+
+# production / generated site files
 public/sitemap.xml
+public/feed.xml
+public/search.json
+public/appInfo.js
 .vercel
 
-# production
-/build
-*.xml
-!browserconfig.xml
-
-# rss feed
-/public/feed.xml
-
-# search
-/public/search.json
-
-# misc
-.DS_Store
-
-# debug
-*.log
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-
-# local env files
+# environment files
+.env
 .env.local
 .env.development.local
 .env.test.local
 .env.production.local
+.env.*.local
 
-# local env
-.env
+# local database
+prisma/dev.db
+prisma/dev.db-journal
+*.db
+*.db-journal
+*.sqlite
+*.sqlite3
+
+# logs and caches
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.cache/
+
+# screenshots
+/screenshots/
+
+# misc
+.DS_Store
+Thumbs.db
+.idea/
+README.md#
