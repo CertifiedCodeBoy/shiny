@@ -1,11 +1,11 @@
 const metadata = {
-  title: 'Mevolut | Simple B2C Fintech for your Money',
+  title: 'SHINY | Jewellery & Accessories',
   description:
-    'Manage your money the easy way with Mevolut. Track expenses, send money, and grow your savings – safely and simply. Sign up free today!',
-  domain: 'pageai.pro',
-  logoTitle: '',
-  businessName: 'Mevolut',
-  siteUrl: 'https://pageai.pro',
+    'SHINY is a contemporary jewellery and accessories brand in Algeria. Discover rings, necklaces, bracelets and earrings with delivery across all 58 wilayas.',
+  domain: 'shiny.dz',
+  logoTitle: 'SHINY',
+  businessName: 'SHINY',
+  siteUrl: 'https://shiny.dz',
   siteRepo: '',
   socialBanner: '/api/og',
   supportEmail: '',
@@ -19,10 +19,10 @@ const metadata = {
   facebook: '',
   threads: '',
   mastodon: '',
-  author: 'Mevolut',
-  language: 'en-us',
+  author: 'SHINY',
+  language: 'en',
   theme: 'light',
-  locale: 'en-US',
+  locale: 'en-DZ',
 };
 
 module.exports = { metadata };

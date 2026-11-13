@@ -1,34 +1,22 @@
-import Link from '@/components/shared/Link';
-import Footer from '@/components/shared/Footer';
-import Header from '@/components/shared/Header';
+import Link from 'next/link';
+import { BrandWordmark } from '@/components/shiny/BrandWordmark';
+import { primaryButton } from '@/lib/shiny';
 
 export default function NotFound() {
   return (
-    <>
-      <Header />
-      <div className="min-h-[500px] flex flex-col items-start justify-start md:mt-24 md:flex-row md:items-center md:justify-center md:space-x-6">
-        <div className="space-x-2 pb-8 pt-6 md:space-y-5">
-          <h1 className="text-6xl font-semibold leading-9 tracking-tight text-gray-900 dark:text-gray-100 md:border-r-2 md:px-6 md:text-8xl md:leading-14">
-            404
-          </h1>
-        </div>
-        <div className="max-w-md">
-          <p className="mb-4 text-xl font-bold leading-normal md:text-2xl">
-            Sorry, we couldn't find this page.
-          </p>
-          <p className="mb-8">
-            Please head back to the homepage or contact us if you think this is
-            an error.
-          </p>
-          <Link
-            href="/"
-            className="focus:shadow-outline-primary inline rounded-lg border border-transparent bg-primary-600 px-4 py-2 text-sm font-medium leading-5 text-white shadow transition-colors duration-150 hover:bg-primary-700 focus:outline-none dark:hover:bg-primary-500"
-          >
-            Back to homepage
-          </Link>
-        </div>
-      </div>
-      <Footer />
-    </>
+    <div className="flex min-h-screen w-full flex-col items-center justify-center bg-warm-50 px-4 text-center dark:bg-warm-950">
+      <BrandWordmark className="text-4xl" />
+      <p className="mt-8 font-display text-6xl font-medium">404</p>
+      <h1 className="mt-4 font-display text-2xl font-medium">
+        This page could not be found
+      </h1>
+      <p className="mt-3 max-w-md text-sm leading-7 text-warm-600 dark:text-warm-300">
+        The page may have moved, or the link may be incorrect. Continue
+        browsing the collection below.
+      </p>
+      <Link href="/store" className={`${primaryButton} mt-8`}>
+        Back to the store
+      </Link>
+    </div>
   );
 }

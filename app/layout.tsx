@@ -1,25 +1,12 @@
-import { Nunito_Sans } from 'next/font/google';
 import { siteConfig } from '@/data/config/site.settings';
 import { ThemeProviders } from './theme-providers';
 import { Metadata } from 'next';
+import { getDirection } from '@/lib/i18n/config';
+import { getRequestLocale } from '@/lib/i18n/server';
 
 import { colors } from '@/data/config/colors.js';
 
 import '@/css/globals.css';
-import { SearchProvider } from '@/components/shared/SearchProvider';
-import { AnalyticsWrapper } from '@/components/shared/Analytics';
-
-const displayFont = Nunito_Sans({
-  subsets: ['latin'],
-  display: 'swap',
-  variable: '--font-space-display',
-});
-
-const baseFont = Nunito_Sans({
-  subsets: ['latin'],
-  display: 'swap',
-  variable: '--font-space-default',
-});
 
 const globalColors = colors;
 const style: string[] = [];
@@ -44,25 +31,15 @@ export const metadata: Metadata = {
     url: './',
     siteName: siteConfig.title,
     images: [siteConfig.socialBanner],
-    locale: 'en_US',
+    locale: 'en_DZ',
     type: 'website',
   },
   alternates: {
     canonical: './',
-    types: {
-      'application/rss+xml': `${siteConfig.siteUrl}/feed.xml`,
-    },
   },
   robots: {
     index: true,
     follow: true,
-    googleBot: {
-      index: true,
-      follow: true,
-      'max-video-preview': -1,
-      'max-image-preview': 'large',
-      'max-snippet': -1,
-    },
   },
   twitter: {
     title: siteConfig.title,
@@ -71,15 +48,18 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const locale = await getRequestLocale();
+
   return (
     <html
-      lang={siteConfig.language}
-      className={`${baseFont.variable} ${displayFont.variable} scroll-smooth`}
+      lang={locale}
+      dir={getDirection(locale)}
+      className="scroll-smooth"
       suppressHydrationWarning
     >
       <head>
@@ -109,36 +89,25 @@ export default function RootLayout({
           href="/static/favicons/favicon-16x16.png"
         />
         <link rel="manifest" href="/static/favicons/manifest.webmanifest" />
-        <link
-          rel="mask-icon"
-          href="/static/favicons/safari-pinned-tab.svg"
-          color="#5bbad5"
-        />
-        <meta name="generator" content="Shipixen" />
-        <meta name="msapplication-TileColor" content="#000000" />
+        <meta name="generator" content="SHINY" />
         <meta
           name="theme-color"
           media="(prefers-color-scheme: light)"
-          content="#fff"
+          content="#FAF8F5"
         />
         <meta
           name="theme-color"
           media="(prefers-color-scheme: dark)"
-          content="#000"
+          content="#121110"
         />
-        <link rel="alternate" type="application/rss+xml" href="/feed.xml" />
       </head>
 
-      <body className="flex flex-col bg-white text-black antialiased dark:bg-gray-950 dark:text-white min-h-screen">
+      <body className="flex min-h-screen flex-col bg-warm-50 text-warm-900 antialiased dark:bg-warm-950 dark:text-warm-100">
         <ThemeProviders>
-          <AnalyticsWrapper />
-
-          <div className="w-full flex flex-col justify-between items-center font-sans">
-            <SearchProvider>
-              <main className="w-full flex flex-col items-center mb-auto">
-                {children}
-              </main>
-            </SearchProvider>
+          <div className="flex w-full flex-col items-center font-sans">
+            <main className="mb-auto flex w-full flex-col items-center">
+              {children}
+            </main>
           </div>
         </ThemeProviders>
       </body>

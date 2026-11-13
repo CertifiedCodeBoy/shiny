@@ -1,0 +1,132 @@
+// SHINY e-commerce schema.
+// SQLite is used for local development because Docker/PostgreSQL is not
+// available in this environment. Switch provider to "postgresql" and update
+// DATABASE_URL to deploy on PostgreSQL.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model AdminUser {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  name         String?
+  createdAt    DateTime @default(now())
+}
+
+model Collection {
+  id          String    @id @default(cuid())
+  slug        String    @unique
+  name        String
+  description String?
+  image       String?
+  sortOrder   Int       @default(0)
+  products    Product[]
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+model Product {
+  id           String          @id @default(cuid())
+  slug         String          @unique
+  name         String
+  description  String
+  details      String
+  materials    String
+  category     String
+  priceDzd     Int
+  status       String          @default("active")
+  collectionId String?
+  collection   Collection?     @relation(fields: [collectionId], references: [id], onDelete: SetNull)
+  images       ProductImage[]
+  variants     ProductVariant[]
+  orderItems   OrderItem[]
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+
+  @@index([category])
+  @@index([status])
+}
+
+model ProductImage {
+  id        String  @id @default(cuid())
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  url       String
+  alt       String?
+  sortOrder Int     @default(0)
+}
+
+model ProductVariant {
+  id        String  @id @default(cuid())
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  metal     String
+  size      String
+  stock     Int     @default(0)
+  sku       String? @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([productId])
+}
+
+model Order {
+  id              String      @id @default(cuid())
+  reference       String      @unique
+  token           String      @unique
+  status          String      @default("pending")
+  customerName    String
+  customerPhone   String
+  customerEmail   String?
+  wilaya          String
+  commune         String
+  address         String
+  notes           String?
+  subtotalDzd     Int
+  deliveryDzd     Int
+  totalDzd        Int
+  items           OrderItem[]
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+
+  @@index([status])
+}
+
+model OrderItem {
+  id           String  @id @default(cuid())
+  orderId      String
+  order        Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId    String?
+  product      Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+  productName  String
+  productSlug  String
+  image        String?
+  metal        String
+  size         String
+  unitPriceDzd Int
+  quantity     Int
+  lineTotalDzd Int
+}
+
+model InventoryMovement {
+  id          String   @id @default(cuid())
+  variantId   String?
+  productName String
+  type        String
+  quantity    Int
+  note        String?
+  createdAt   DateTime @default(now())
+}
+
+model StoreSetting {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt
+}

@@ -7,7 +7,7 @@ const ContentSecurityPolicy = `
   default-src 'self';
   script-src 'self' 'unsafe-eval' 'unsafe-inline' *.vercel-analytics.com *.vercel-scripts.com *.cloudflareinsights.com;
   style-src 'self' 'unsafe-inline';
-  img-src *.supabase.co * blob: data:;
+  img-src 'self' blob: data: https://images.unsplash.com https://images.pexels.com;
   media-src *.s3.amazonaws.com *.shipixen.com;
   connect-src *;
   font-src 'self';
@@ -73,6 +73,12 @@ module.exports = () => {
         {
           protocol: 'https',
           hostname: 'images.unsplash.com',
+          port: '',
+          pathname: '**/*',
+        },
+        {
+          protocol: 'https',
+          hostname: 'images.pexels.com',
           port: '',
           pathname: '**/*',
         },

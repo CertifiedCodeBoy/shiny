@@ -9,13 +9,23 @@
     "serve": "next start",
     "analyze": "cross-env ANALYZE=true next build",
     "lint": "next lint --fix --dir pages --dir app --dir components --dir lib --dir layouts --dir scripts",
+    "lint:check": "next lint --dir app --dir components --dir lib",
+    "typecheck": "tsc --noEmit",
     "pretty": "prettier --write .",
-    "appinfo": "node ./scripts/generateAppInfo.mjs"
+    "appinfo": "node ./scripts/generateAppInfo.mjs",
+    "prisma:generate": "prisma generate",
+    "prisma:migrate": "prisma migrate dev",
+    "prisma:seed": "prisma db seed",
+    "prisma:studio": "prisma studio"
+  },
+  "prisma": {
+    "seed": "tsx prisma/seed.ts"
   },
   "dependencies": {
     "@emotion/is-prop-valid": "^1.4.0",
     "@hookform/resolvers": "^3.10.0",
     "@icons-pack/react-simple-icons": "^12.9.0",
+    "@prisma/client": "^6.19.3",
     "@radix-ui/react-accessible-icon": "^1.1.7",
     "@radix-ui/react-accordion": "^1.2.12",
     "@radix-ui/react-alert-dialog": "^1.1.15",
@@ -54,6 +64,7 @@
     "@types/react-dom": "^19.2.1",
     "@vercel/analytics": "^1.5.0",
     "@vercel/og": "^0.8.5",
+    "bcryptjs": "^3.0.3",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "cmdk": "^1.1.1",
@@ -63,6 +74,7 @@
     "framer-motion": "^12.23.12",
     "github-slugger": "^2.0.0",
     "image-size": "^2.0.2",
+    "jose": "^6.2.17",
     "js-yaml": "^4.1.0",
     "lucide-react": "^0.475.0",
     "mime-types": "^3.0.1",
@@ -110,9 +122,12 @@
     "eslint-plugin-prettier": "^5.5.4",
     "husky": "^9.1.7",
     "lint-staged": "^16.1.6",
+    "playwright": "^1.65.0",
     "postcss": "^8.5.6",
     "prettier": "^3.6.2",
     "prettier-plugin-tailwindcss": "^0.6.14",
+    "prisma": "^6.19.3",
+    "tsx": "^4.23.15",
     "typescript": "^5.9.2",
     "vfile": "^6.0.3"
   },
