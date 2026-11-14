@@ -261,6 +261,7 @@ export const ar: Dictionary = {
     backToCart: 'العودة إلى السلة',
     orderSummary: 'ملخص الطلب',
     pieces: 'قطعة',
+    delivery: 'التوصيل',
     totalAllInclusive: 'الإجمالي (شامل كل شيء)',
     finalAmount:
       'هذا هو المبلغ النهائي لطلبك، بما في ذلك التوصيل إلى ولايتك.',

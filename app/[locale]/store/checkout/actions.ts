@@ -107,7 +107,7 @@ export async function placeOrder(
 
   const requested = itemsParsed.data;
   const productIds = Array.from(new Set(requested.map((item) => item.productId)));
-  const deliveryDzd = await getDeliveryFeeDzd();
+  const deliveryDzd = await getDeliveryFeeDzd(parsed.data.wilaya);
 
   let token: string;
   try {

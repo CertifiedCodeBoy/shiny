@@ -265,6 +265,7 @@ export const fr: Dictionary = {
     backToCart: 'Retour au panier',
     orderSummary: 'Récapitulatif',
     pieces: 'pièces',
+    delivery: 'Livraison',
     totalAllInclusive: 'Total (tout compris)',
     finalAmount:
       'Il s’agit du montant final de votre commande, livraison dans votre wilaya incluse.',

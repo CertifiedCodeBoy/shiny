@@ -159,6 +159,7 @@ export const en = {
     backToCart: 'Back to cart',
     orderSummary: 'Order Summary',
     pieces: 'pieces',
+    delivery: 'Delivery',
     totalAllInclusive: 'Total (all-inclusive)',
     finalAmount:
       'This is the final amount for your order, including delivery to your wilaya.',

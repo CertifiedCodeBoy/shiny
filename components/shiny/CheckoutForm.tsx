@@ -1,6 +1,6 @@
 'use client';
 
-import { useActionState } from 'react';
+import { useActionState, useState } from 'react';
 import {
   placeOrder,
   type CheckoutState,
@@ -19,9 +19,21 @@ const fieldClass =
 
 export function CheckoutForm() {
   const { locale, dict } = useI18n();
-  const { lines, itemCount, total, itemCount: count } = useCart();
+  const {
+    lines,
+    itemCount,
+    itemCount: count,
+    subtotal,
+    deliveryFee: defaultDeliveryFee,
+    deliveryFees,
+  } = useCart();
+  const [selectedWilaya, setSelectedWilaya] = useState('');
   const [state, formAction, pending] = useActionState(placeOrder, initialState);
   const fieldErrors = state.fieldErrors ?? {};
+  const deliveryFee = selectedWilaya
+    ? (deliveryFees[selectedWilaya] ?? defaultDeliveryFee)
+    : defaultDeliveryFee;
+  const total = subtotal + deliveryFee;
 
   if (itemCount === 0) {
     return (
@@ -129,7 +141,8 @@ export function CheckoutForm() {
               <select
                 required
                 name="wilaya"
-                defaultValue=""
+                value={selectedWilaya}
+                onChange={(event) => setSelectedWilaya(event.target.value)}
                 className={fieldClass}
               >
                 <option value="" disabled>
@@ -226,7 +239,22 @@ export function CheckoutForm() {
             ))}
           </ul>
 
-          <div className="mt-5 flex items-baseline justify-between border-t border-warm-200 pt-5 dark:border-warm-800">
+          <dl className="mt-5 space-y-2 border-t border-warm-200 pt-4 text-sm dark:border-warm-800">
+            <div className="flex items-center justify-between">
+              <dt className="text-warm-600 dark:text-warm-300">
+                {dict.cart.subtotal}
+              </dt>
+              <dd>{formatPrice(subtotal, locale)}</dd>
+            </div>
+            <div className="flex items-center justify-between">
+              <dt className="text-warm-600 dark:text-warm-300">
+                {dict.checkout.delivery}
+              </dt>
+              <dd>{formatPrice(deliveryFee, locale)}</dd>
+            </div>
+          </dl>
+
+          <div className="mt-4 flex items-baseline justify-between border-t border-warm-200 pt-5 dark:border-warm-800">
             <span className="font-display text-xl font-medium">
               {dict.checkout.totalAllInclusive}
             </span>

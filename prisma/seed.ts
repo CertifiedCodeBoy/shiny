@@ -1,5 +1,6 @@
 import { PrismaClient } from '@prisma/client';
 import bcrypt from 'bcryptjs';
+import { wilayas } from '../data/shiny/wilayas';
 
 const prisma = new PrismaClient();
 
@@ -14,6 +15,18 @@ type SeedProduct = {
   metals: string[];
   sizes: string[];
   images: string[];
+};
+
+type SeedOrderLine = {
+  productId: string;
+  productName: string;
+  productSlug: string;
+  image: string | null;
+  metal: string;
+  size: string;
+  unitPriceDzd: number;
+  quantity: number;
+  lineTotalDzd: number;
 };
 
 const ringSizes = ['J', 'K', 'L', 'M', 'N', 'O'];
@@ -426,8 +439,156 @@ async function main() {
     create: { key: 'delivery_fee_dzd', value: '500' },
   });
 
+  const remoteWilayas = new Set([
+    'Adrar',
+    'Tamanrasset',
+    'Illizi',
+    'Tindouf',
+    'Timimoun',
+    'Bordj Badji Mokhtar',
+    'Béni Abbès',
+    'In Salah',
+    'In Guezzam',
+    'Djanet',
+    "El M'Ghair",
+    'El Meniaa',
+  ]);
+  const deliveryFees = Object.fromEntries(
+    wilayas.map((wilaya) => [wilaya, remoteWilayas.has(wilaya) ? 800 : 500]),
+  );
+
+  await prisma.storeSetting.upsert({
+    where: { key: 'delivery_fees' },
+    update: {},
+    create: { key: 'delivery_fees', value: JSON.stringify(deliveryFees) },
+  });
+
+  const orderSeed = [
+    {
+      reference: 'SHINY-DEMO-PENDING',
+      status: 'pending',
+      customerName: 'Amina Bensalem',
+      customerPhone: '0550 12 34 56',
+      customerEmail: 'amina@example.com',
+      wilaya: 'Alger',
+      commune: 'Bab Ezzouar',
+      address: '12 Rue des Oliviers',
+      notes: 'Please call before delivery.',
+      daysAgo: 0,
+      items: [
+        { productSlug: 'eternal-solis-ring', metal: 'Gold', size: 'M', quantity: 1 },
+        { productSlug: 'pearl-strand-bracelet', metal: 'Gold', size: 'M', quantity: 1 },
+      ],
+    },
+    {
+      reference: 'SHINY-DEMO-CONFIRMED',
+      status: 'confirmed',
+      customerName: 'Yacine Haddad',
+      customerPhone: '0661 98 76 54',
+      customerEmail: null,
+      wilaya: 'Oran',
+      commune: 'Bir El Djir',
+      address: '45 Boulevard de la Soummam',
+      notes: null,
+      daysAgo: 2,
+      items: [
+        { productSlug: 'dune-hoop-earrings', metal: 'Silver', size: 'One size', quantity: 2 },
+      ],
+    },
+    {
+      reference: 'SHINY-DEMO-DELIVERED',
+      status: 'delivered',
+      customerName: 'Lina Cherif',
+      customerPhone: '0770 44 22 11',
+      customerEmail: 'lina@example.com',
+      wilaya: 'Constantine',
+      commune: 'El Khroub',
+      address: '8 Cité Les Palmiers',
+      notes: 'Delivered to the concierge.',
+      daysAgo: 6,
+      items: [
+        { productSlug: 'heritage-signet-ring', metal: 'Silver', size: 'N', quantity: 1 },
+        { productSlug: 'signature-watch-bangle', metal: 'Gold', size: 'S', quantity: 1 },
+      ],
+    },
+    {
+      reference: 'SHINY-DEMO-CANCELLED',
+      status: 'cancelled',
+      customerName: 'Sofiane Meziane',
+      customerPhone: '0555 33 66 99',
+      customerEmail: null,
+      wilaya: 'Tamanrasset',
+      commune: 'Tamanrasset Centre',
+      address: '22 Rue de l’Atlas',
+      notes: 'Customer cancelled after confirmation.',
+      daysAgo: 9,
+      items: [
+        { productSlug: 'molten-chain-bracelet', metal: 'Gold', size: 'M', quantity: 1 },
+      ],
+    },
+  ] as const;
+
+  for (const order of orderSeed) {
+    const existing = await prisma.order.findUnique({
+      where: { reference: order.reference },
+    });
+    if (existing) {
+      continue;
+    }
+
+    const lines: SeedOrderLine[] = [];
+    for (const item of order.items) {
+      const product = await prisma.product.findUnique({
+        where: { slug: item.productSlug },
+        include: { images: { orderBy: { sortOrder: 'asc' } } },
+      });
+      if (!product) {
+        continue;
+      }
+      const lineTotalDzd = product.priceDzd * item.quantity;
+      lines.push({
+        productId: product.id,
+        productName: product.name,
+        productSlug: product.slug,
+        image: product.images[0]?.url ?? null,
+        metal: item.metal,
+        size: item.size,
+        unitPriceDzd: product.priceDzd,
+        quantity: item.quantity,
+        lineTotalDzd,
+      });
+    }
+
+    if (lines.length === 0) {
+      continue;
+    }
+
+    const subtotalDzd = lines.reduce((sum, line) => sum + line.lineTotalDzd, 0);
+    const deliveryDzd = deliveryFees[order.wilaya] ?? 500;
+
+    await prisma.order.create({
+      data: {
+        reference: order.reference,
+        token: crypto.randomUUID(),
+        status: order.status,
+        customerName: order.customerName,
+        customerPhone: order.customerPhone,
+        customerEmail: order.customerEmail,
+        wilaya: order.wilaya,
+        commune: order.commune,
+        address: order.address,
+        notes: order.notes,
+        subtotalDzd,
+        deliveryDzd,
+        totalDzd: subtotalDzd + deliveryDzd,
+        createdAt: new Date(Date.now() - order.daysAgo * 24 * 60 * 60 * 1000),
+        items: { create: lines },
+      },
+    });
+  }
+
   console.log(
-    `Seed complete: ${productSeed.length} products, ${collectionSeed.length} collections.`,
+    `Seed complete: ${productSeed.length} products, ${collectionSeed.length} collections, ${orderSeed.length} demo orders.`,
   );
 }
 

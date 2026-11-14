@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { prisma } from '@/lib/prisma';
 import { updateCollectionAction } from '@/app/admin/actions';
 
@@ -16,10 +17,20 @@ export default async function AdminCollectionsPage({
 
   return (
     <div className="max-w-4xl">
-      <h1 className="font-display text-3xl font-medium">Collections</h1>
-      <p className="mt-2 text-sm text-warm-600 dark:text-warm-300">
-        Collections define the categories customers browse in the store.
-      </p>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="font-display text-3xl font-medium">Collections</h1>
+          <p className="mt-2 text-sm text-warm-600 dark:text-warm-300">
+            Collections define the categories customers browse in the store.
+          </p>
+        </div>
+        <Link
+          href="/admin/collections/new"
+          className="inline-flex h-10 items-center bg-primary-500 px-5 text-xs uppercase tracking-[0.12em] text-white hover:bg-primary-600"
+        >
+          Add collection
+        </Link>
+      </div>
 
       {query.saved ? (
         <p className="mt-4 border border-primary-300 bg-primary-50 px-4 py-3 text-sm text-primary-900 dark:border-primary-700 dark:bg-primary-950/50 dark:text-primary-100">

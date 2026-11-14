@@ -4,7 +4,7 @@ import { I18nProvider } from '@/components/shiny/I18nProvider';
 import { StoreShell } from '@/components/shiny/StoreShell';
 import { getCollections, getProducts } from '@/lib/catalog';
 import { isLocale } from '@/lib/i18n/config';
-import { getDeliveryFeeDzd } from '@/lib/pricing';
+import { getDefaultDeliveryFeeDzd, getDeliveryFees } from '@/lib/pricing';
 
 export const dynamic = 'force-dynamic';
 
@@ -21,15 +21,16 @@ export default async function StoreLayout({
     notFound();
   }
 
-  const [products, collections, deliveryFee] = await Promise.all([
+  const [products, collections, deliveryFee, deliveryFees] = await Promise.all([
     getProducts(),
     getCollections(),
-    getDeliveryFeeDzd(),
+    getDefaultDeliveryFeeDzd(),
+    getDeliveryFees(),
   ]);
 
   return (
     <I18nProvider locale={locale}>
-      <CartProvider deliveryFee={deliveryFee}>
+      <CartProvider deliveryFee={deliveryFee} deliveryFees={deliveryFees}>
         <StoreShell collections={collections} products={products}>
           {children}
         </StoreShell>

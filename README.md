@@ -12,6 +12,7 @@ collections, orders, inventory and store settings.
 - Guest checkout with wilaya/commune delivery selection
 - Order confirmation and tracking by token
 - Admin dashboard for products, collections, orders, inventory and settings
+- Per-wilaya delivery amounts, configurable from the admin settings page
 - Prisma ORM with a local SQLite database for development
 - Next.js App Router, Tailwind CSS and shadcn/ui components
 
@@ -43,7 +44,7 @@ cp .env.example .env
 npm run prisma:generate
 npm run prisma:migrate
 
-# 4. Seed demo products and the admin user
+# 4. Seed demo products, the admin user and sample orders
 npm run prisma:seed
 
 # 5. Start the development server
@@ -52,6 +53,16 @@ npm run dev
 
 The app runs at [http://localhost:6006](http://localhost:6006). The root URL
 redirects to the localised storefront.
+
+The seed script also creates four demo orders so the admin workflow can be
+tested immediately:
+
+| Reference               | Status    |
+| ----------------------- | --------- |
+| `SHINY-DEMO-PENDING`    | pending   |
+| `SHINY-DEMO-CONFIRMED`  | confirmed |
+| `SHINY-DEMO-DELIVERED`  | delivered |
+| `SHINY-DEMO-CANCELLED`  | cancelled |
 
 ## Environment variables
 

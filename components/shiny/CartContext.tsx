@@ -30,6 +30,7 @@ type CartContextValue = {
   itemCount: number;
   subtotal: number;
   deliveryFee: number;
+  deliveryFees: Record<string, number>;
   total: number;
   isOpen: boolean;
   openCart: () => void;
@@ -53,9 +54,11 @@ const lineKey = (productId: string, metal: string, size: string) =>
 export function CartProvider({
   children,
   deliveryFee,
+  deliveryFees,
 }: {
   children: React.ReactNode;
   deliveryFee: number;
+  deliveryFees: Record<string, number>;
 }) {
   const [lines, setLines] = useState<CartLine[]>([]);
   const [isOpen, setIsOpen] = useState(false);
@@ -171,6 +174,7 @@ export function CartProvider({
       itemCount,
       subtotal,
       deliveryFee,
+      deliveryFees,
       total,
       isOpen,
       openCart,
@@ -185,6 +189,7 @@ export function CartProvider({
       itemCount,
       subtotal,
       deliveryFee,
+      deliveryFees,
       total,
       isOpen,
       openCart,

@@ -10,11 +10,21 @@ export default async function AdminProductsPage() {
 
   return (
     <div>
-      <h1 className="font-display text-3xl font-medium">Products</h1>
-      <p className="mt-2 text-sm text-warm-600 dark:text-warm-300">
-        {products.length} products. Edit pricing, publish status, images and
-        variant stock.
-      </p>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="font-display text-3xl font-medium">Products</h1>
+          <p className="mt-2 text-sm text-warm-600 dark:text-warm-300">
+            {products.length} products. Edit pricing, publish status, images and
+            variant stock.
+          </p>
+        </div>
+        <Link
+          href="/admin/products/new"
+          className="inline-flex h-10 items-center bg-primary-500 px-5 text-xs uppercase tracking-[0.12em] text-white hover:bg-primary-600"
+        >
+          Add product
+        </Link>
+      </div>
 
       <div className="mt-6 overflow-x-auto border border-warm-200 dark:border-warm-800">
         <table className="w-full min-w-[720px] text-left text-sm">
