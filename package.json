@@ -18,7 +18,7 @@
   ],
   "scripts": {
     "dev": "npm run appinfo && cross-env PORT=6006 NODE_OPTIONS='--no-warnings' next dev",
-    "build": "npm run appinfo && next build",
+    "build": "npm run appinfo && npm run prisma:generate && next build",
     "serve": "next start",
     "analyze": "cross-env ANALYZE=true next build",
     "lint": "next lint --fix --dir pages --dir app --dir components --dir lib --dir layouts --dir scripts",
@@ -26,9 +26,12 @@
     "typecheck": "tsc --noEmit",
     "pretty": "prettier --write .",
     "appinfo": "node ./scripts/generateAppInfo.mjs",
-    "prisma:generate": "prisma generate",
+    "postinstall": "node ./scripts/prisma-generate.mjs",
+    "prisma:generate": "node ./scripts/prisma-generate.mjs",
     "prisma:migrate": "prisma migrate dev",
+    "prisma:migrate:postgres": "prisma migrate deploy --schema prisma/postgres/schema.prisma",
     "prisma:seed": "prisma db seed",
+    "prisma:seed:postgres": "prisma db seed --schema prisma/postgres/schema.prisma",
     "prisma:studio": "prisma studio"
   },
   "prisma": {

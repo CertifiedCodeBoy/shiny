@@ -1,0 +1,182 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model AdminUser {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  name         String?
+  createdAt    DateTime @default(now())
+}
+
+model Collection {
+  id          String    @id @default(cuid())
+  slug        String    @unique
+  name        String
+  description String?
+  image       String?
+  sortOrder   Int       @default(0)
+  products    Product[]
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+model Category {
+  id          String     @id @default(cuid())
+  slug        String     @unique
+  name        String
+  description String?
+  image       String?
+  active      Boolean    @default(true)
+  sortOrder   Int        @default(0)
+  parentId    String?
+  parent      Category?  @relation("CategoryTree", fields: [parentId], references: [id], onDelete: SetNull)
+  children    Category[] @relation("CategoryTree")
+  products    Product[]
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  @@index([parentId])
+  @@index([active])
+}
+
+model Product {
+  id           String           @id @default(cuid())
+  slug         String           @unique
+  name         String
+  description  String
+  details      String
+  materials    String
+  category     String
+  priceDzd     Int
+  status       String           @default("active")
+  productType  String           @default("SIMPLE")
+  sku          String?          @unique
+  categoryId   String?
+  categoryRef  Category?        @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  collectionId String?
+  collection   Collection?      @relation(fields: [collectionId], references: [id], onDelete: SetNull)
+  images       ProductImage[]
+  variants     ProductVariant[]
+  orderItems   OrderItem[]
+  bundleItems  BundleItem[]     @relation("BundleItems")
+  bundledIn    BundleItem[]     @relation("BundleComponents")
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+
+  @@index([category])
+  @@index([status])
+  @@index([productType])
+  @@index([categoryId])
+}
+
+model BundleItem {
+  id          String   @id @default(cuid())
+  bundleId    String
+  componentId String
+  quantity    Int      @default(1)
+  sortOrder   Int      @default(0)
+  bundle      Product  @relation("BundleItems", fields: [bundleId], references: [id], onDelete: Cascade)
+  component   Product  @relation("BundleComponents", fields: [componentId], references: [id], onDelete: Restrict)
+  createdAt   DateTime @default(now())
+
+  @@unique([bundleId, componentId])
+  @@index([componentId])
+}
+
+model ProductImage {
+  id        String  @id @default(cuid())
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  url       String
+  alt       String?
+  sortOrder Int     @default(0)
+}
+
+model ProductVariant {
+  id          String                @id @default(cuid())
+  productId   String
+  product     Product               @relation(fields: [productId], references: [id], onDelete: Cascade)
+  metal       String
+  size        String
+  stock       Int                   @default(0)
+  sku         String?               @unique
+  createdAt   DateTime              @default(now())
+  updatedAt   DateTime              @updatedAt
+  allocations OrderItemAllocation[]
+
+  @@index([productId])
+}
+
+model Order {
+  id            String      @id @default(cuid())
+  reference     String      @unique
+  token         String      @unique
+  status        String      @default("pending")
+  customerName  String
+  customerPhone String
+  customerEmail String?
+  wilaya        String
+  commune       String
+  address       String
+  notes         String?
+  subtotalDzd   Int
+  deliveryDzd   Int
+  totalDzd      Int
+  items         OrderItem[]
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  @@index([status])
+}
+
+model OrderItem {
+  id           String                @id @default(cuid())
+  orderId      String
+  order        Order                 @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId    String?
+  product      Product?              @relation(fields: [productId], references: [id], onDelete: SetNull)
+  productName  String
+  productSlug  String
+  image        String?
+  metal        String
+  size         String
+  unitPriceDzd Int
+  quantity     Int
+  lineTotalDzd Int
+  allocations  OrderItemAllocation[]
+}
+
+model OrderItemAllocation {
+  id          String         @id @default(cuid())
+  orderItemId String
+  variantId   String
+  quantity    Int
+  orderItem   OrderItem      @relation(fields: [orderItemId], references: [id], onDelete: Cascade)
+  variant     ProductVariant @relation(fields: [variantId], references: [id], onDelete: Cascade)
+
+  @@index([orderItemId])
+  @@index([variantId])
+}
+
+model InventoryMovement {
+  id          String   @id @default(cuid())
+  variantId   String?
+  productName String
+  type        String
+  quantity    Int
+  note        String?
+  createdAt   DateTime @default(now())
+}
+
+model StoreSetting {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt
+}
