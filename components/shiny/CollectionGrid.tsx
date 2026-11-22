@@ -1,20 +1,20 @@
 import Image from 'next/image';
-import type { Collection } from '@/data/shiny/types';
+import type { CategoryNode } from '@/data/shiny/types';
 import { LocaleLink } from './LocaleLink';
 
-export function CollectionGrid({ collections }: { collections: Collection[] }) {
+export function CollectionGrid({ categories }: { categories: CategoryNode[] }) {
   return (
     <section id="collections" className="w-full scroll-mt-24">
       <div className="grid grid-cols-2">
-        {collections.map((collection) => (
+        {categories.map((category) => (
           <LocaleLink
-            key={collection.id}
-            href={`/store/collections/${collection.slug}`}
+            key={category.id}
+            href={`/store/collections/${category.slug}`}
             className="group relative aspect-[4/5] overflow-hidden text-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-400"
           >
             <Image
-              src={collection.image}
-              alt={collection.alt}
+              src={category.image ?? '/images/shiny/p1.jpg'}
+              alt={`${category.name} — catégorie`}
               fill
               unoptimized
               sizes="(min-width: 1024px) 50vw, 50vw"
@@ -23,7 +23,7 @@ export function CollectionGrid({ collections }: { collections: Collection[] }) {
             <div className="absolute inset-0 bg-gradient-to-t from-warm-950/65 via-warm-950/5 to-transparent" />
             <div className="absolute inset-x-0 bottom-5 px-4 text-center sm:bottom-8">
               <span className="font-display text-xl font-medium italic tracking-[-0.01em] text-white sm:text-2xl lg:text-3xl">
-                {collection.name}
+                {category.name}
               </span>
             </div>
           </LocaleLink>

@@ -23,6 +23,8 @@ export type CartLine = {
   metal: string;
   size: string;
   quantity: number;
+  maxStock?: number;
+  isJewelry?: boolean;
 };
 
 type CartContextValue = {
@@ -105,12 +107,30 @@ export function CartProvider({
   const addItem = useCallback(
     (product: Product, metal: string, size: string, quantity = 1) => {
       const key = lineKey(product.id, metal, size);
+      const isJewelry = product.categoryPath.some(
+        (category) => category.slug === 'jewelry',
+      );
+      const variant = product.variants.find(
+        (candidate) => candidate.metal === metal && candidate.size === size,
+      );
+      const maxStock =
+        product.productType === 'SIMPLE'
+          ? (variant?.stock ?? 0)
+          : product.stock;
       setLines((current) => {
         const existing = current.find((line) => line.key === key);
         if (existing) {
           return current.map((line) =>
             line.key === key
-              ? { ...line, quantity: line.quantity + quantity }
+              ? {
+                  ...line,
+                  maxStock,
+                  isJewelry,
+                  quantity: Math.min(
+                    Math.max(1, maxStock || quantity),
+                    line.quantity + quantity,
+                  ),
+                }
               : line,
           );
         }
@@ -125,7 +145,9 @@ export function CartProvider({
             image: product.images[0],
             metal,
             size,
-            quantity,
+            quantity: Math.min(Math.max(1, maxStock || quantity), quantity),
+            maxStock,
+            isJewelry,
           },
         ];
       });
@@ -135,11 +157,17 @@ export function CartProvider({
 
   const updateQuantity = useCallback((key: string, quantity: number) => {
     setLines((current) =>
-      current.map((line) =>
-        line.key === key
-          ? { ...line, quantity: Math.max(1, Math.floor(quantity)) }
-          : line,
-      ),
+      current.map((line) => {
+        if (line.key !== key) {
+          return line;
+        }
+        const max =
+          line.maxStock && line.maxStock > 0 ? line.maxStock : Infinity;
+        return {
+          ...line,
+          quantity: Math.min(max, Math.max(1, Math.floor(quantity))),
+        };
+      }),
     );
   }, []);
 

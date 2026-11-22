@@ -29,25 +29,20 @@ type SeedOrderLine = {
   lineTotalDzd: number;
 };
 
-const ringSizes = ['J', 'K', 'L', 'M', 'N', 'O'];
-const braceletSizes = ['S', 'M', 'L'];
-const necklaceSizes = ['40cm', '45cm', '50cm'];
-const earringSizes = ['One size'];
-
 const collectionSeed = [
   {
     slug: 'rings',
-    name: 'Rings',
+    name: 'Bagues',
     description:
-      'Sculptural bands and hand-set stones, made to be stacked, layered and lived in.',
+      'Des bandes sculptées et des pierres serties à la main, faites pour être accumulées.',
     image:
       'https://images.unsplash.com/photo-1603561596973-8166e9e089d1?auto=format&fit=crop&w=1200&q=80',
   },
   {
     slug: 'necklaces',
-    name: 'Necklaces',
+    name: 'Colliers',
     description:
-      'Fine chains, considered pendants and luminous pearls to layer or wear alone.',
+      'Chaînes fines, pendentifs choisis et perles lumineuses à superposer ou à porter seuls.',
     image:
       'https://images.unsplash.com/photo-1595345705177-ffe090eb0784?auto=format&fit=crop&w=1200&q=80',
   },
@@ -55,34 +50,262 @@ const collectionSeed = [
     slug: 'bracelets',
     name: 'Bracelets',
     description:
-      'Weighted chains, delicate bangles and pearl strands — the finishing touch.',
+      'Chaînes structurées, bracelets délicats et rangées de perles — la touche finale.',
     image:
       'https://images.unsplash.com/photo-1741071520895-47d81779c11e?auto=format&fit=crop&w=1200&q=80',
   },
   {
     slug: 'earrings',
-    name: 'Earrings',
+    name: "Boucles d'oreilles",
     description:
-      'Sculptural hoops and jewel-toned drops designed to frame the face.',
+      'Créoles sculpturales et gouttes colorées pour encadrer le visage.',
     image:
       'https://images.unsplash.com/photo-1617038220319-276d3cfab638?auto=format&fit=crop&w=1200&q=80',
   },
 ];
 
+const categorySeed: {
+  slug: string;
+  name: string;
+  description: string;
+  image: string;
+  parentSlug?: string;
+  sortOrder: number;
+}[] = [
+  {
+    slug: 'jewelry',
+    name: 'Bijoux',
+    description: 'Des pièces choisies pour être portées chaque jour.',
+    image:
+      'https://images.unsplash.com/photo-1617038220319-276d3cfab638?auto=format&fit=crop&w=1200&q=80',
+    sortOrder: 0,
+  },
+  {
+    slug: 'accessories',
+    name: 'Accessoires',
+    description: 'Sacs, brosses à cheveux et touches finales.',
+    image:
+      'https://images.pexels.com/photos/135620/pexels-photo-135620.jpeg?auto=compress&cs=tinysrgb&w=1200',
+    sortOrder: 1,
+  },
+  {
+    slug: 'rings',
+    name: 'Bagues',
+    description: 'Des bandes sculptées et des pierres serties à la main.',
+    image:
+      'https://images.unsplash.com/photo-1603561596973-8166e9e089d1?auto=format&fit=crop&w=1200&q=80',
+    parentSlug: 'jewelry',
+    sortOrder: 0,
+  },
+  {
+    slug: 'necklaces',
+    name: 'Colliers',
+    description: 'Chaînes fines, pendentifs et perles lumineuses.',
+    image:
+      'https://images.unsplash.com/photo-1595345705177-ffe090eb0784?auto=format&fit=crop&w=1200&q=80',
+    parentSlug: 'jewelry',
+    sortOrder: 1,
+  },
+  {
+    slug: 'earrings',
+    name: "Boucles d'oreilles",
+    description: 'Créoles, gouttes et formes sculpturales.',
+    image:
+      'https://images.unsplash.com/photo-1617038220319-276d3cfab638?auto=format&fit=crop&w=1200&q=80',
+    parentSlug: 'jewelry',
+    sortOrder: 2,
+  },
+  {
+    slug: 'bracelets',
+    name: 'Bracelets',
+    description: 'Chaînes, bracelets rigides et rangées de perles.',
+    image:
+      'https://images.unsplash.com/photo-1741071520895-47d81779c11e?auto=format&fit=crop&w=1200&q=80',
+    parentSlug: 'jewelry',
+    sortOrder: 3,
+  },
+  {
+    slug: 'jewelry-sets-bundles',
+    name: 'Coffrets bijoux',
+    description: 'Ensembles coordonés et coffrets sélectionnés.',
+    image:
+      'https://images.pexels.com/photos/34529440/pexels-photo-34529440.jpeg?auto=compress&cs=tinysrgb&w=1200',
+    parentSlug: 'jewelry',
+    sortOrder: 4,
+  },
+  {
+    slug: 'bags',
+    name: 'Sacs',
+    description: 'Sacs et cabas pour la vie de tous les jours.',
+    image:
+      'https://images.pexels.com/photos/135620/pexels-photo-135620.jpeg?auto=compress&cs=tinysrgb&w=1200',
+    parentSlug: 'accessories',
+    sortOrder: 1,
+  },
+  {
+    slug: 'hair-accessories',
+    name: 'Accessoires cheveux',
+    description: 'Le détail qui complète chaque look.',
+    image:
+      'https://images.pexels.com/photos/8989582/pexels-photo-8989582.jpeg?auto=compress&cs=tinysrgb&w=1200',
+    parentSlug: 'accessories',
+    sortOrder: 2,
+  },
+  {
+    slug: 'hair-brushes',
+    name: 'Brosses à cheveux',
+    description: 'Brosses et outils pour les soins capillaires quotidiens.',
+    image:
+      'https://images.pexels.com/photos/8989582/pexels-photo-8989582.jpeg?auto=compress&cs=tinysrgb&w=1200',
+    parentSlug: 'accessories',
+    sortOrder: 3,
+  },
+  {
+    slug: 'other-accessories',
+    name: 'Autres accessoires',
+    description: 'Accessoires au-delà des sacs et des cheveux.',
+    image:
+      'https://images.pexels.com/photos/34529440/pexels-photo-34529440.jpeg?auto=compress&cs=tinysrgb&w=1200',
+    parentSlug: 'accessories',
+    sortOrder: 4,
+  },
+  {
+    slug: 'perfumes',
+    name: 'Parfums',
+    description: 'Des fragrances pour chaque humeur et chaque occasion.',
+    image:
+      'https://images.pexels.com/photos/31707005/pexels-photo-31707005/free-photo-of-elegant-perfume-bottle-spritzed-in-dark-setting.jpeg?auto=compress&cs=tinysrgb&w=1200',
+    sortOrder: 2,
+  },
+  {
+    slug: 'womens-perfumes',
+    name: 'Parfums pour femmes',
+    description: 'Des fragrances créées pour les femmes.',
+    image:
+      'https://images.pexels.com/photos/9790391/pexels-photo-9790391.jpeg?auto=compress&cs=tinysrgb&w=1200',
+    parentSlug: 'perfumes',
+    sortOrder: 0,
+  },
+  {
+    slug: 'mens-perfumes',
+    name: 'Parfums pour hommes',
+    description: 'Des fragrances créées pour les hommes.',
+    image:
+      'https://images.pexels.com/photos/31707005/pexels-photo-31707005/free-photo-of-elegant-perfume-bottle-spritzed-in-dark-setting.jpeg?auto=compress&cs=tinysrgb&w=1200',
+    parentSlug: 'perfumes',
+    sortOrder: 1,
+  },
+  {
+    slug: 'unisex-perfumes',
+    name: 'Parfums unisexes',
+    description: 'Des fragrances à partager, sans distinction.',
+    image:
+      'https://images.pexels.com/photos/23230653/pexels-photo-23230653/free-photo-of-studio-shot-of-a-woman-in-a-yellow-shirt-holding-a-bottle-of-perfume.jpeg?auto=compress&cs=tinysrgb&w=1200',
+    parentSlug: 'perfumes',
+    sortOrder: 2,
+  },
+  {
+    slug: 'perfume-sets',
+    name: 'Coffrets parfums',
+    description: 'Des coffrets de fragrances à offrir ou à découvrir.',
+    image:
+      'https://images.pexels.com/photos/28606609/pexels-photo-28606609/free-photo-of-woman-holding-chanel-no-5-perfume-bottle-and-box.jpeg?auto=compress&cs=tinysrgb&w=1200',
+    parentSlug: 'perfumes',
+    sortOrder: 3,
+  },
+  {
+    slug: 'body-mists',
+    name: 'Brumes corporelles',
+    description: 'Des brumes légères pour une fraîcheur durable.',
+    image:
+      'https://images.pexels.com/photos/31707005/pexels-photo-31707005/free-photo-of-elegant-perfume-bottle-spritzed-in-dark-setting.jpeg?auto=compress&cs=tinysrgb&w=1200',
+    parentSlug: 'perfumes',
+    sortOrder: 4,
+  },
+  {
+    slug: 'beauty',
+    name: 'Beauté',
+    description: 'Soins, maquillage et essentiels de beauté.',
+    image:
+      'https://images.pexels.com/photos/3736398/pexels-photo-3736398.jpeg?auto=compress&cs=tinysrgb&w=1200',
+    sortOrder: 3,
+  },
+  {
+    slug: 'skincare',
+    name: 'Soins visage',
+    description: "Des soins pensés pour révéler l'éclat naturel.",
+    image:
+      'https://images.pexels.com/photos/3736398/pexels-photo-3736398.jpeg?auto=compress&cs=tinysrgb&w=1200',
+    parentSlug: 'beauty',
+    sortOrder: 0,
+  },
+  {
+    slug: 'makeup',
+    name: 'Maquillage',
+    description: 'Les essentiels du maquillage pour toutes les occasions.',
+    image:
+      'https://images.pexels.com/photos/39392892/pexels-photo-39392892/free-photo-of-elegant-minimalist-skincare-product-display.jpeg?auto=compress&cs=tinysrgb&w=1200',
+    parentSlug: 'beauty',
+    sortOrder: 1,
+  },
+  {
+    slug: 'body-care',
+    name: 'Soins corps',
+    description: 'Des formules douces pour prendre soin de la peau.',
+    image:
+      'https://images.pexels.com/photos/7691112/pexels-photo-7691112.jpeg?auto=compress&cs=tinysrgb&w=1200',
+    parentSlug: 'beauty',
+    sortOrder: 2,
+  },
+  {
+    slug: 'beauty-tools',
+    name: 'Outils beauté',
+    description: 'Les outils pratiques de votre routine beauté.',
+    image:
+      'https://images.pexels.com/photos/10221835/pexels-photo-10221835.jpeg?auto=compress&cs=tinysrgb&w=1200',
+    parentSlug: 'beauty',
+    sortOrder: 3,
+  },
+  {
+    slug: 'beauty-accessories',
+    name: 'Accessoires beauté',
+    description: 'Les petits accessoires qui complètent la routine.',
+    image:
+      'https://images.pexels.com/photos/16008945/pexels-photo-16008945/free-photo-of-creams-in-bottles-with-pumps-standing-on-a-mirror-and-on-yellow-background.jpeg?auto=compress&w=1200',
+    parentSlug: 'beauty',
+    sortOrder: 4,
+  },
+];
+
+const categorySlugByLegacyName: Record<string, string> = {
+  Bagues: 'rings',
+  Colliers: 'necklaces',
+  "Boucles d'oreilles": 'earrings',
+  Bracelets: 'bracelets',
+  Sacs: 'bags',
+  'Brosses à cheveux': 'hair-brushes',
+  'Parfums pour femmes': 'womens-perfumes',
+  'Parfums pour hommes': 'mens-perfumes',
+  'Brumes corporelles': 'body-mists',
+  'Soins visage': 'skincare',
+  Maquillage: 'makeup',
+  'Soins corps': 'body-care',
+  'Coffrets bijoux': 'jewelry-sets-bundles',
+};
+
 // Placeholder catalogue. Real product data will replace this via CSV import.
 const productSeed: SeedProduct[] = [
   {
     slug: 'eternal-solis-ring',
-    name: 'Eternal Solis Ring',
-    category: 'Rings',
+    sizes: ['J', 'K', 'L', 'M', 'N', 'O'],
+    name: 'Bague Eternal Solis',
+    category: 'Bagues',
     priceDzd: 2900,
     description:
-      'A smooth, radiant band with a classic silhouette, designed to complement every day.',
-    details:
-      'Hand-finished with a sculpted profile that sits comfortably on the finger.',
-    materials: 'Gold-tone stainless steel. Nickel free.',
-    metals: ['Gold', 'Silver'],
-    sizes: ringSizes,
+      'Une bague rayonnante aux lignes épurées, pensée pour se porter seule ou en accumulation.',
+    details: 'Bande sculptée, pierre centrale sertie à la main.',
+    materials: 'Acier inoxydable doré, pierre synthétique.',
+    metals: ['Or', 'Argent'],
     images: [
       'https://images.unsplash.com/photo-1603561596973-8166e9e089d1?auto=format&fit=crop&w=1200&q=80',
       'https://images.unsplash.com/photo-1603561591411-07134e71a2a9?auto=format&fit=crop&w=1200&q=80',
@@ -90,16 +313,15 @@ const productSeed: SeedProduct[] = [
   },
   {
     slug: 'molten-chain-bracelet',
-    name: 'Molten Chain Bracelet',
+    sizes: ['S', 'M', 'L'],
+    name: 'Bracelet chaîne Molten',
     category: 'Bracelets',
     priceDzd: 2400,
     description:
-      'A fluid chain of softly melted links, weighted for a polished feel.',
-    details:
-      'Organic links assembled by hand with an adjustable clasp.',
-    materials: 'Gold-tone stainless steel with tarnish-resistant finish.',
-    metals: ['Gold', 'Silver'],
-    sizes: braceletSizes,
+      'Une chaîne fluide aux reflets fondus qui apporte du mouvement à chaque geste.',
+    details: 'Maillons texturés et fermoir ajustable.',
+    materials: 'Acier inoxydable doré.',
+    metals: ['Or', 'Argent'],
     images: [
       'https://images.unsplash.com/photo-1602173574767-37ac01994b2a?auto=format&fit=crop&w=1200&q=80',
       'https://images.unsplash.com/photo-1758995115643-1e8348bfde39?auto=format&fit=crop&w=1200&q=80',
@@ -107,15 +329,15 @@ const productSeed: SeedProduct[] = [
   },
   {
     slug: 'gilded-echo-hoops',
-    name: 'The Gilded Echo Hoops',
-    category: 'Earrings',
+    sizes: ['Taille unique'],
+    name: 'Créoles Gilded Echo',
+    category: "Boucles d'oreilles",
     priceDzd: 1900,
     description:
-      'Sculptural twisted hoops that frame the face with a warm golden glow.',
-    details: 'Hand-formed and polished with a secure click closure.',
-    materials: 'Gold-tone stainless steel. Nickel free.',
-    metals: ['Gold', 'Silver'],
-    sizes: earringSizes,
+      'Des créoles lumineuses qui captent la lumière à chaque mouvement.',
+    details: 'Fermoir à charnière, confortable à porter toute la journée.',
+    materials: 'Acier inoxydable doré.',
+    metals: ['Or'],
     images: [
       'https://images.unsplash.com/photo-1617038220319-276d3cfab638?auto=format&fit=crop&w=1200&q=80',
       'https://images.unsplash.com/photo-1680968921717-4abbbe793bb3?auto=format&fit=crop&w=1200&q=80',
@@ -123,15 +345,15 @@ const productSeed: SeedProduct[] = [
   },
   {
     slug: 'golden-hour-necklace',
-    name: 'Golden Hour Layered Necklace',
-    category: 'Necklaces',
+    sizes: ['40cm', '45cm', '50cm'],
+    name: 'Collier Golden Hour',
+    category: 'Colliers',
     priceDzd: 2200,
     description:
-      'A layered silhouette with a fine chain, an engraved disc and a sculpted pendant.',
-    details: 'A single clasp keeps both layers perfectly placed.',
-    materials: 'Gold-tone stainless steel chain and pendant.',
-    metals: ['Gold', 'Silver'],
-    sizes: necklaceSizes,
+      'Un collier chaleureux aux reflets dorés, idéal pour les soirées comme pour le jour.',
+    details: 'Chaîne fine et petit pendentif graphique.',
+    materials: 'Acier inoxydable doré.',
+    metals: ['Or'],
     images: [
       'https://images.unsplash.com/photo-1575407089895-2e477d1b702a?auto=format&fit=crop&w=1200&q=80',
       'https://images.unsplash.com/photo-1625792508553-5e66a81659fa?auto=format&fit=crop&w=1200&q=80',
@@ -139,15 +361,15 @@ const productSeed: SeedProduct[] = [
   },
   {
     slug: 'serpentine-crystal-bangle',
-    name: 'Serpentine Flow Crystal Bangle',
+    sizes: ['Taille unique'],
+    name: 'Bracelet serpentin Crystal',
     category: 'Bracelets',
     priceDzd: 2600,
     description:
-      'A gently flowing bangle set with a single row of hand-set crystals.',
-    details: 'Hinged closure designed for comfort and security.',
-    materials: 'Gold-tone stainless steel with cubic zirconia crystals.',
-    metals: ['Gold', 'Silver'],
-    sizes: braceletSizes,
+      'Un bracelet serpentin souple, à la fois graphique et lumineux.',
+    details: 'Structure flexible et fermoir dissimulé.',
+    materials: 'Acier inoxydable doré, pierres synthétiques.',
+    metals: ['Or'],
     images: [
       'https://images.unsplash.com/photo-1787769499628-cc33a6c79ad9?auto=format&fit=crop&w=1200&q=80',
       'https://images.unsplash.com/photo-1786052347285-3ad7f12c738f?auto=format&fit=crop&w=1200&q=80',
@@ -155,15 +377,15 @@ const productSeed: SeedProduct[] = [
   },
   {
     slug: 'pink-stone-hoops',
-    name: 'Pink Stone Detail Hoops',
-    category: 'Earrings',
+    sizes: ['Taille unique'],
+    name: 'Créoles pierre rose',
+    category: "Boucles d'oreilles",
     priceDzd: 1700,
     description:
-      'Delicate twisted hoops punctuated with a blush stone for a subtle pop of colour.',
-    details: 'Stones set flush to the hoop for a smooth finish.',
-    materials: 'Gold-tone stainless steel with rose quartz accents.',
-    metals: ['Gold', 'Silver'],
-    sizes: earringSizes,
+      "Des créoles fines rehaussées d'une pierre rose douce et lumineuse.",
+    details: 'Pierres serties sur le pourtour et fermoir à charnière.',
+    materials: 'Pierre synthétique rose, acier inoxydable doré.',
+    metals: ['Or'],
     images: [
       'https://images.unsplash.com/photo-1645993261661-dde7f59f25b1?auto=format&fit=crop&w=1200&q=80',
       'https://images.unsplash.com/photo-1780480904773-a754b8b0d1f8?auto=format&fit=crop&w=1200&q=80',
@@ -171,15 +393,15 @@ const productSeed: SeedProduct[] = [
   },
   {
     slug: 'solis-halo-pendant',
-    name: 'Solis Halo Pendant',
-    category: 'Necklaces',
+    sizes: ['40cm', '45cm', '50cm'],
+    name: 'Pendentif Solis Halo',
+    category: 'Colliers',
     priceDzd: 2100,
     description:
-      'A halo of light around a single brilliant stone, quiet and considered.',
-    details: 'Hangs from a fine box chain with an adjustable fastening.',
-    materials: 'Silver-tone stainless steel with a cubic zirconia centre stone.',
-    metals: ['Silver', 'Gold'],
-    sizes: necklaceSizes,
+      "Un pendentif lumineux entouré d'un halo de pierres étincelantes.",
+    details: 'Pierre centrale, halo serti et chaîne fine incluse.',
+    materials: 'Acier inoxydable doré, pierres synthétiques.',
+    metals: ['Or'],
     images: [
       'https://images.unsplash.com/photo-1569397288884-4d43d6738fbd?auto=format&fit=crop&w=1200&q=80',
       'https://images.unsplash.com/photo-1787520543189-8ce72b56ea19?auto=format&fit=crop&w=1200&q=80',
@@ -187,15 +409,15 @@ const productSeed: SeedProduct[] = [
   },
   {
     slug: 'pearl-whisper-necklace',
-    name: 'Pearl Whisper Necklace',
-    category: 'Necklaces',
+    sizes: ['40cm', '45cm', '50cm'],
+    name: 'Collier Pearl Whisper',
+    category: 'Colliers',
     priceDzd: 2800,
     description:
-      'A single freshwater-style pearl rests on a whisper-fine gold-tone chain.',
-    details: 'Each piece is finished by hand and the chain is adjustable.',
-    materials: 'Gold-tone stainless steel with a freshwater pearl.',
-    metals: ['Gold', 'Silver'],
-    sizes: necklaceSizes,
+      'Un collier de perles lumineux, discret et facile à porter au quotidien.',
+    details: 'Perles sélectionnées une à une et chaîne ajustable.',
+    materials: 'Perles synthétiques, acier inoxydable doré.',
+    metals: ['Or'],
     images: [
       'https://images.unsplash.com/photo-1595345705177-ffe090eb0784?auto=format&fit=crop&w=1200&q=80',
       'https://images.unsplash.com/photo-1640083239745-9bbd77a2097f?auto=format&fit=crop&w=1200&q=80',
@@ -203,15 +425,15 @@ const productSeed: SeedProduct[] = [
   },
   {
     slug: 'bluebell-drop-earrings',
-    name: 'Bluebell Drop Earrings',
-    category: 'Earrings',
+    sizes: ['Taille unique'],
+    name: "Boucles d'oreilles Bluebell",
+    category: "Boucles d'oreilles",
     priceDzd: 1600,
     description:
-      'Deep blue stones suspended from fine gold-tone hooks for a jewel-toned finish.',
-    details: 'Faceted stones finished with a secure hook closure.',
-    materials: 'Gold-tone stainless steel with blue glass crystal drops.',
-    metals: ['Gold', 'Silver'],
-    sizes: earringSizes,
+      'Des gouttes délicates qui apportent une note colorée et lumineuse.',
+    details: 'Pierre en goutte et crochets dorés.',
+    materials: 'Pierre synthétique bleue, acier inoxydable doré.',
+    metals: ['Or'],
     images: [
       'https://images.unsplash.com/photo-1779132064796-24f2c47cc542?auto=format&fit=crop&w=1200&q=80',
       'https://images.unsplash.com/photo-1758995115555-766abbd9a491?auto=format&fit=crop&w=1200&q=80',
@@ -219,15 +441,15 @@ const productSeed: SeedProduct[] = [
   },
   {
     slug: 'sculptural-pebble-ring',
-    name: 'Sculptural Pebble Ring',
-    category: 'Rings',
+    sizes: ['J', 'K', 'L', 'M', 'N', 'O'],
+    name: 'Bague sculpturale Pebble',
+    category: 'Bagues',
     priceDzd: 1500,
     description:
-      'A softly rounded band with an organic, pebble-like surface. Minimal and stackable.',
-    details: 'Comfort-fit interior keeps it easy to wear every day.',
-    materials: 'Gold-tone stainless steel.',
-    metals: ['Gold', 'Silver'],
-    sizes: ringSizes,
+      'Une bague au volume doux et organique, facile à porter tous les jours.',
+    details: 'Forme sculptée, finition lisse et brillante.',
+    materials: 'Acier inoxydable doré.',
+    metals: ['Or', 'Argent'],
     images: [
       'https://images.unsplash.com/photo-1589426056403-25c5faaac8ea?auto=format&fit=crop&w=1200&q=80',
       'https://images.unsplash.com/photo-1573575154350-35e29dfd6cdc?auto=format&fit=crop&w=1200&q=80',
@@ -235,15 +457,15 @@ const productSeed: SeedProduct[] = [
   },
   {
     slug: 'moonlit-drop-lariat',
-    name: 'Moonlit Drop Lariat Necklace',
-    category: 'Necklaces',
+    sizes: ['40cm', '45cm', '50cm'],
+    name: 'Collier lariat Moonlit Drop',
+    category: 'Colliers',
     priceDzd: 2000,
     description:
-      'A sculptural crescent and a faceted gemstone meet on a fine adjustable chain.',
-    details: 'The lariat can be worn long or doubled.',
-    materials: 'Gold-tone stainless steel with a blue crystal.',
-    metals: ['Gold', 'Silver'],
-    sizes: necklaceSizes,
+      'Un lariat délicat terminé par une goutte qui retient la lumière.',
+    details: 'Pendentif goutte et chaîne ajustable.',
+    materials: 'Acier inoxydable doré, perle synthétique.',
+    metals: ['Or'],
     images: [
       'https://images.unsplash.com/photo-1664178266066-e37e0d25e6a1?auto=format&fit=crop&w=1200&q=80',
       'https://images.unsplash.com/photo-1779167326965-eb7c6bcc4062?auto=format&fit=crop&w=1200&q=80',
@@ -251,15 +473,15 @@ const productSeed: SeedProduct[] = [
   },
   {
     slug: 'crystal-tennis-bracelet',
-    name: 'Crystal Tennis Bracelet',
+    sizes: ['S', 'M', 'L'],
+    name: 'Bracelet tennis Crystal',
     category: 'Bracelets',
     priceDzd: 2700,
     description:
-      'A continuous line of brilliant crystals in a classic tennis setting.',
-    details: 'Double-secured box clasp with hand-set stones.',
-    materials: 'Silver-tone stainless steel with cubic zirconia crystals.',
-    metals: ['Silver', 'Gold'],
-    sizes: braceletSizes,
+      'Un bracelet tennis étincelant qui ajoute une touche raffinée à toutes les tenues.',
+    details: 'Pierres serties tout autour et fermoir sécurisé.',
+    materials: 'Acier inoxydable doré, pierres synthétiques.',
+    metals: ['Or'],
     images: [
       'https://images.unsplash.com/photo-1628785517892-dbcd2f2719ed?auto=format&fit=crop&w=1200&q=80',
       'https://images.unsplash.com/photo-1761567523998-e6c6f114f3d8?auto=format&fit=crop&w=1200&q=80',
@@ -267,15 +489,15 @@ const productSeed: SeedProduct[] = [
   },
   {
     slug: 'pearl-strand-bracelet',
-    name: 'Pearl Strand Bracelet',
+    sizes: ['S', 'M', 'L'],
+    name: 'Bracelet perles Pearl Strand',
     category: 'Bracelets',
     priceDzd: 2300,
     description:
-      'A fine strand of freshwater-style pearls with a delicate gold-tone clasp.',
-    details: 'Hand-knotted for flexibility with an adjustable extender.',
-    materials: 'Freshwater pearls with a gold-tone stainless steel clasp.',
-    metals: ['Gold', 'Silver'],
-    sizes: braceletSizes,
+      'Un rang de perles lumineuses qui pose une note classique et douce.',
+    details: 'Perles régulières et fermoir doré.',
+    materials: 'Perles synthétiques, acier inoxydable doré.',
+    metals: ['Or'],
     images: [
       'https://images.unsplash.com/photo-1786052337516-9fb23fcf36de?auto=format&fit=crop&w=1200&q=80',
       'https://images.unsplash.com/photo-1694617232492-3c804e06f234?auto=format&fit=crop&w=1200&q=80',
@@ -283,15 +505,15 @@ const productSeed: SeedProduct[] = [
   },
   {
     slug: 'heritage-signet-ring',
-    name: 'Heritage Signet Ring',
-    category: 'Rings',
+    sizes: ['J', 'K', 'L', 'M', 'N', 'O'],
+    name: 'Bague chevalière Heritage',
+    category: 'Bagues',
     priceDzd: 2100,
     description:
-      'A modern take on the signet ring, scaled down for everyday wear.',
-    details: 'A polished flat face and a comfort-fit band.',
-    materials: 'Stainless steel with a polished finish.',
-    metals: ['Silver', 'Gold'],
-    sizes: ringSizes,
+      'Une chevalière affirmée, inspirée des bijoux intemporels hérités.',
+    details: 'Surface polie et gravure sobre.',
+    materials: 'Acier inoxydable doré.',
+    metals: ['Or', 'Argent'],
     images: [
       'https://images.unsplash.com/photo-1561995975-a23cdb019dce?auto=format&fit=crop&w=1200&q=80',
       'https://images.unsplash.com/photo-1591209695498-d4c00abe85f5?auto=format&fit=crop&w=1200&q=80',
@@ -299,15 +521,15 @@ const productSeed: SeedProduct[] = [
   },
   {
     slug: 'signature-watch-bangle',
-    name: 'Signature Watch Bangle',
+    sizes: ['Taille unique'],
+    name: 'Bracelet montre Signature',
     category: 'Bracelets',
     priceDzd: 3200,
     description:
-      'A fine mesh bracelet with a warm rose-gold tone case, equal parts watch and jewellery.',
-    details: 'Slim case with a mineral crystal and an adjustable mesh strap.',
-    materials: 'Rose-gold tone stainless steel with a mineral crystal face.',
-    metals: ['Gold', 'Silver'],
-    sizes: braceletSizes,
+      'Un bracelet montre au style précieux, entre minimalisme et caractère.',
+    details: 'Cadran compact et bracelet rigide ajustable.',
+    materials: 'Acier inoxydable doré, verre minéral.',
+    metals: ['Or'],
     images: [
       'https://images.unsplash.com/photo-1507679622673-989605832e3d?auto=format&fit=crop&w=1200&q=80',
       'https://images.unsplash.com/photo-1762513461072-5008c7f6511d?auto=format&fit=crop&w=1200&q=80',
@@ -315,18 +537,138 @@ const productSeed: SeedProduct[] = [
   },
   {
     slug: 'dune-hoop-earrings',
-    name: 'Dune Hoop Earrings',
-    category: 'Earrings',
+    sizes: ['Taille unique'],
+    name: 'Créoles Dune',
+    category: "Boucles d'oreilles",
     priceDzd: 1400,
     description:
-      'Everyday hoops with an organic, hand-shaped curve and a light finish.',
-    details: 'Light enough for all-day wear with a secure closure.',
-    materials: 'Gold-tone stainless steel. Nickel free.',
-    metals: ['Gold', 'Silver'],
-    sizes: earringSizes,
+      'Des créoles arrondies aux lignes douces, parfaites pour une tenue simple.',
+    details: 'Forme large et légère, fermoir à charnière.',
+    materials: 'Acier inoxydable doré et argenté.',
+    metals: ['Or', 'Argent'],
     images: [
       'https://images.unsplash.com/photo-1689775701503-9e31125f0183?auto=format&fit=crop&w=1200&q=80',
       'https://images.unsplash.com/photo-1605035184674-1ee3fa430b7e?auto=format&fit=crop&w=1200&q=80',
+    ],
+  },
+  {
+    slug: 'amber-veil-eau-de-parfum',
+    name: 'Amber Veil — Eau de parfum',
+    category: 'Parfums',
+    priceDzd: 4200,
+    description:
+      "Une fragrance ambrée et chaleureuse qui enveloppe la peau d'une élégance douce.",
+    details: 'Notes ambrées, vanille et bois doux.',
+    materials: 'Eau de parfum, 50 ml.',
+    metals: ['Standard'],
+    sizes: ['50 ml'],
+    images: [
+      'https://images.pexels.com/photos/9790391/pexels-photo-9790391.jpeg?auto=compress&cs=tinysrgb&w=1200',
+    ],
+  },
+  {
+    slug: 'cedar-trail-eau-de-toilette',
+    name: 'Cedar Trail — Eau de toilette',
+    category: 'Parfums',
+    priceDzd: 3800,
+    description:
+      "Une fragrance boisée et fraîche, inspirée d'une promenade dans les cèdres.",
+    details: 'Notes de cèdre, bergamote et musc clair.',
+    materials: 'Eau de toilette, 100 ml.',
+    metals: ['Standard'],
+    sizes: ['100 ml'],
+    images: [
+      'https://images.pexels.com/photos/31707005/pexels-photo-31707005/free-photo-of-elegant-perfume-bottle-spritzed-in-dark-setting.jpeg?auto=compress&cs=tinysrgb&w=1200',
+    ],
+  },
+  {
+    slug: 'soft-musk-body-mist',
+    name: 'Soft Musk — Brume corporelle',
+    category: 'Brumes corporelles',
+    priceDzd: 1800,
+    description:
+      'Une brume légère au musc doux pour une fraîcheur subtile tout au long de la journée.',
+    details: 'Musc doux et fleurs blanches.',
+    materials: 'Brume corporelle, 200 ml.',
+    metals: ['Standard'],
+    sizes: ['200 ml'],
+    images: [
+      'https://images.pexels.com/photos/23230653/pexels-photo-23230653/free-photo-of-studio-shot-of-a-woman-in-a-yellow-shirt-holding-a-bottle-of-perfume.jpeg?auto=compress&cs=tinysrgb&w=1200',
+    ],
+  },
+  {
+    slug: 'daily-glow-serum',
+    name: 'Daily Glow — Sérum visage',
+    category: 'Soins visage',
+    priceDzd: 2400,
+    description:
+      "Un sérum léger qui réveille l'éclat naturel et laisse la peau lisse.",
+    details: 'Application matin et soir sur une peau propre.',
+    materials: 'Sérum visage, 30 ml.',
+    metals: ['Standard'],
+    sizes: ['30 ml'],
+    images: [
+      'https://images.pexels.com/photos/3736398/pexels-photo-3736398.jpeg?auto=compress&cs=tinysrgb&w=1200',
+    ],
+  },
+  {
+    slug: 'velvet-matte-lipstick',
+    name: 'Velvet Matte — Rouge à lèvres',
+    category: 'Maquillage',
+    priceDzd: 1600,
+    description:
+      "Un rouge à lèvres mat et confortable, d'une couleur intense et veloutée.",
+    details: 'Finition mate longue tenue.',
+    materials: 'Rouge à lèvres, 4 g.',
+    metals: ['Standard'],
+    sizes: ['Taille unique'],
+    images: [
+      'https://images.pexels.com/photos/39392892/pexels-photo-39392892/free-photo-of-elegant-minimalist-skincare-product-display.jpeg?auto=compress&cs=tinysrgb&w=1200',
+    ],
+  },
+  {
+    slug: 'silk-hand-cream',
+    name: 'Silk Hand — Crème pour les mains',
+    category: 'Soins corps',
+    priceDzd: 1200,
+    description:
+      'Une crème onctueuse qui nourrit les mains sans laisser de film gras.',
+    details: 'À appliquer autant de fois que nécessaire.',
+    materials: 'Crème pour les mains, 75 ml.',
+    metals: ['Standard'],
+    sizes: ['75 ml'],
+    images: [
+      'https://images.pexels.com/photos/7691112/pexels-photo-7691112.jpeg?auto=compress&cs=tinysrgb&w=1200',
+    ],
+  },
+  {
+    slug: 'everyday-structured-tote',
+    name: 'Sac cabas structuré Everyday',
+    category: 'Sacs',
+    priceDzd: 3200,
+    description:
+      'Un cabas structuré et spacieux, pensé pour accompagner toutes les journées.',
+    details: 'Une poche intérieure et une fermeture magnétique.',
+    materials: 'Cuir synthétique texturé.',
+    metals: ['Standard'],
+    sizes: ['Taille unique'],
+    images: [
+      'https://images.pexels.com/photos/135620/pexels-photo-135620.jpeg?auto=compress&cs=tinysrgb&w=1200',
+    ],
+  },
+  {
+    slug: 'smoothing-hair-brush',
+    name: 'Brosse lissante Smoothing',
+    category: 'Brosses à cheveux',
+    priceDzd: 1400,
+    description:
+      'Une brosse douce qui démêle et lisse les cheveux sans les abîmer.',
+    details: 'Poils souples et poignée confortable.',
+    materials: 'Plastique recyclé et poils synthétiques souples.',
+    metals: ['Standard'],
+    sizes: ['Taille unique'],
+    images: [
+      'https://images.pexels.com/photos/8989582/pexels-photo-8989582.jpeg?auto=compress&cs=tinysrgb&w=1200',
     ],
   },
 ];
@@ -354,8 +696,41 @@ async function main() {
     collectionByCategory.set(collection.name, record.id);
   }
 
+  const categoryIdBySlug = new Map<string, string>();
+
+  for (const category of categorySeed) {
+    const parentId = category.parentSlug
+      ? (categoryIdBySlug.get(category.parentSlug) ?? null)
+      : null;
+    const record = await prisma.category.upsert({
+      where: { slug: category.slug },
+      update: {
+        name: category.name,
+        description: category.description,
+        image: category.image,
+        active: true,
+        sortOrder: category.sortOrder,
+        parentId,
+      },
+      create: {
+        slug: category.slug,
+        name: category.name,
+        description: category.description,
+        image: category.image,
+        active: true,
+        sortOrder: category.sortOrder,
+        parentId,
+      },
+    });
+    categoryIdBySlug.set(category.slug, record.id);
+  }
+
   for (const product of productSeed) {
     const collectionId = collectionByCategory.get(product.category) ?? null;
+    const categoryId =
+      categoryIdBySlug.get(categorySlugByLegacyName[product.category] ?? '') ??
+      null;
+    const sku = `PRD-${product.slug.toUpperCase()}`;
 
     const record = await prisma.product.upsert({
       where: { slug: product.slug },
@@ -367,6 +742,9 @@ async function main() {
         category: product.category,
         priceDzd: product.priceDzd,
         status: 'active',
+        productType: 'SIMPLE',
+        sku,
+        categoryId,
         collectionId,
       },
       create: {
@@ -378,6 +756,9 @@ async function main() {
         category: product.category,
         priceDzd: product.priceDzd,
         status: 'active',
+        productType: 'SIMPLE',
+        sku,
+        categoryId,
         collectionId,
       },
     });
@@ -413,6 +794,114 @@ async function main() {
         }
       }
     }
+  }
+
+  const bundleSeed = [
+    {
+      slug: 'signature-gold-trio',
+      name: 'Trio doré Signature',
+      category: 'Coffrets bijoux',
+      categorySlug: 'jewelry-sets-bundles',
+      description:
+        'Un coffret réunissant trois pièces dorées choisies pour se porter ensemble ou séparément.',
+      details:
+        "Bague Eternal Solis, collier Pearl Whisper et boucles d'oreilles Bluebell réunis dans un seul coffret.",
+      materials: 'Acier inoxydable doré, perles et pierres synthétiques.',
+      images: [
+        'https://images.pexels.com/photos/34529440/pexels-photo-34529440.jpeg?auto=compress&cs=tinysrgb&w=1200',
+      ],
+      components: [
+        { slug: 'eternal-solis-ring', quantity: 1 },
+        { slug: 'pearl-whisper-necklace', quantity: 1 },
+        { slug: 'bluebell-drop-earrings', quantity: 1 },
+      ],
+    },
+  ];
+
+  for (const bundle of bundleSeed) {
+    const bundleCategoryId = categoryIdBySlug.get(bundle.categorySlug) ?? null;
+    const componentRecords = await prisma.product.findMany({
+      where: { slug: { in: bundle.components.map((item) => item.slug) } },
+      select: { id: true, slug: true, priceDzd: true },
+    });
+    const componentById = new Map(
+      componentRecords.map((record) => [record.slug, record]),
+    );
+    const priceDzd = bundle.components.reduce(
+      (total, item) =>
+        total + (componentById.get(item.slug)?.priceDzd ?? 0) * item.quantity,
+      0,
+    );
+    const sku = `PRD-${bundle.slug.toUpperCase()}`;
+
+    const record = await prisma.product.upsert({
+      where: { slug: bundle.slug },
+      update: {
+        name: bundle.name,
+        description: bundle.description,
+        details: bundle.details,
+        materials: bundle.materials,
+        category: bundle.category,
+        priceDzd,
+        status: 'active',
+        productType: 'BUNDLE',
+        sku,
+        categoryId: bundleCategoryId,
+      },
+      create: {
+        slug: bundle.slug,
+        name: bundle.name,
+        description: bundle.description,
+        details: bundle.details,
+        materials: bundle.materials,
+        category: bundle.category,
+        priceDzd,
+        status: 'active',
+        productType: 'BUNDLE',
+        sku,
+        categoryId: bundleCategoryId,
+      },
+    });
+
+    await prisma.productImage.deleteMany({ where: { productId: record.id } });
+    await prisma.productImage.createMany({
+      data: bundle.images.map((url, index) => ({
+        productId: record.id,
+        url,
+        alt: `${bundle.name} image ${index + 1}`,
+        sortOrder: index,
+      })),
+    });
+
+    const variant = await prisma.productVariant.findFirst({
+      where: { productId: record.id, metal: 'Or', size: 'Taille unique' },
+    });
+    if (variant) {
+      await prisma.productVariant.update({
+        where: { id: variant.id },
+        data: { stock: 12, sku: `${sku}-GOLD-ONE-SIZE` },
+      });
+    } else {
+      await prisma.productVariant.create({
+        data: {
+          productId: record.id,
+          metal: 'Or',
+          size: 'Taille unique',
+          stock: 12,
+          sku: `${sku}-GOLD-ONE-SIZE`,
+        },
+      });
+    }
+
+    await prisma.bundleItem.deleteMany({ where: { bundleId: record.id } });
+    await prisma.bundleItem.createMany({
+      data: bundle.components.map((item, index) => ({
+        bundleId: record.id,
+        componentId: componentById.get(item.slug)!.id,
+        quantity: item.quantity,
+        sortOrder: index,
+      })),
+    });
   }
 
   const adminEmail = process.env.ADMIN_EMAIL ?? 'admin@shiny.dz';
@@ -476,8 +965,18 @@ async function main() {
       notes: 'Please call before delivery.',
       daysAgo: 0,
       items: [
-        { productSlug: 'eternal-solis-ring', metal: 'Gold', size: 'M', quantity: 1 },
-        { productSlug: 'pearl-strand-bracelet', metal: 'Gold', size: 'M', quantity: 1 },
+        {
+          productSlug: 'eternal-solis-ring',
+          metal: 'Or',
+          size: 'M',
+          quantity: 1,
+        },
+        {
+          productSlug: 'pearl-strand-bracelet',
+          metal: 'Or',
+          size: 'M',
+          quantity: 1,
+        },
       ],
     },
     {
@@ -492,7 +991,12 @@ async function main() {
       notes: null,
       daysAgo: 2,
       items: [
-        { productSlug: 'dune-hoop-earrings', metal: 'Silver', size: 'One size', quantity: 2 },
+        {
+          productSlug: 'dune-hoop-earrings',
+          metal: 'Argent',
+          size: 'Taille unique',
+          quantity: 2,
+        },
       ],
     },
     {
@@ -507,8 +1011,18 @@ async function main() {
       notes: 'Delivered to the concierge.',
       daysAgo: 6,
       items: [
-        { productSlug: 'heritage-signet-ring', metal: 'Silver', size: 'N', quantity: 1 },
-        { productSlug: 'signature-watch-bangle', metal: 'Gold', size: 'S', quantity: 1 },
+        {
+          productSlug: 'heritage-signet-ring',
+          metal: 'Argent',
+          size: 'N',
+          quantity: 1,
+        },
+        {
+          productSlug: 'signature-watch-bangle',
+          metal: 'Or',
+          size: 'S',
+          quantity: 1,
+        },
       ],
     },
     {
@@ -523,7 +1037,12 @@ async function main() {
       notes: 'Customer cancelled after confirmation.',
       daysAgo: 9,
       items: [
-        { productSlug: 'molten-chain-bracelet', metal: 'Gold', size: 'M', quantity: 1 },
+        {
+          productSlug: 'molten-chain-bracelet',
+          metal: 'Or',
+          size: 'M',
+          quantity: 1,
+        },
       ],
     },
   ] as const;

@@ -1,5 +1,5 @@
 import Image from 'next/image';
-import type { Collection, Product } from '@/data/shiny/types';
+import type { CategoryNode, Product } from '@/data/shiny/types';
 import { featuredCollectionImage } from '@/data/shiny/collections';
 import { primaryButton } from '@/lib/shiny';
 import { getRequestI18n } from '@/lib/i18n/server';
@@ -11,10 +11,10 @@ import { ProductCarousel } from './ProductCarousel';
 import { LocaleLink } from './LocaleLink';
 
 export async function HomeView({
-  collections,
+  categories,
   products,
 }: {
-  collections: Collection[];
+  categories: CategoryNode[];
   products: Product[];
 }) {
   const { dict } = await getRequestI18n();
@@ -36,7 +36,7 @@ export async function HomeView({
         products={firstShowcase}
       />
 
-      <CollectionGrid collections={collections} />
+      <CollectionGrid categories={categories} />
 
       <EditorialBanner />
 
@@ -73,7 +73,10 @@ export async function HomeView({
         </div>
       </section>
 
-      <section id="about" className="scroll-mt-24 bg-warm-50 py-16 dark:bg-warm-950">
+      <section
+        id="about"
+        className="scroll-mt-24 bg-warm-50 py-16 dark:bg-warm-950"
+      >
         <div className="mx-auto w-full max-w-[1600px] px-4 sm:px-6 lg:px-8 xl:px-12">
           <div className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
             <div>

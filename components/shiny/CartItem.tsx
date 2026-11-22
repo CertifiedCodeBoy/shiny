@@ -15,6 +15,12 @@ export function CartItem({
   onRemove: () => void;
 }) {
   const { locale, dict } = useI18n();
+  const maxQuantity =
+    line.maxStock && line.maxStock > 0 ? line.maxStock : Infinity;
+  const showMetal = line.isJewelry ?? line.metal !== 'Standard';
+  const details = [showMetal ? line.metal : '', line.size]
+    .filter(Boolean)
+    .join(' · ');
 
   return (
     <div className="flex gap-4 py-5">
@@ -33,10 +39,11 @@ export function CartItem({
           <h3 className="font-display text-base font-medium leading-snug">
             {line.name}
           </h3>
-          <p className="mt-1 text-xs text-warm-500 dark:text-warm-400">
-            {line.metal}
-            {line.size ? ` · ${line.size}` : ''}
-          </p>
+          {details ? (
+            <p className="mt-1 text-xs text-warm-500 dark:text-warm-400">
+              {details}
+            </p>
+          ) : null}
           <p className="mt-1 text-sm text-warm-500 dark:text-warm-400">
             {formatPrice(line.price, locale)}
           </p>
@@ -57,9 +64,12 @@ export function CartItem({
             </span>
             <button
               type="button"
-              onClick={() => onQuantityChange(line.quantity + 1)}
+              onClick={() =>
+                onQuantityChange(Math.min(maxQuantity, line.quantity + 1))
+              }
+              disabled={line.quantity >= maxQuantity}
               aria-label={`${dict.cart.increase} ${line.name}`}
-              className="flex h-full w-8 items-center justify-center text-base leading-none text-warm-600 transition-colors hover:bg-warm-100 dark:text-warm-300 dark:hover:bg-warm-800"
+              className="flex h-full w-8 items-center justify-center text-base leading-none text-warm-600 transition-colors hover:bg-warm-100 disabled:cursor-not-allowed disabled:opacity-40 dark:text-warm-300 dark:hover:bg-warm-800"
             >
               +
             </button>

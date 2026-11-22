@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import type { Collection, Product } from '@/data/shiny/types';
+import type { CategoryNode, Product } from '@/data/shiny/types';
 import { StoreHeader } from './StoreHeader';
 import { StoreFooter } from './StoreFooter';
 import { CartDrawer } from './CartDrawer';
@@ -11,11 +11,11 @@ import { SearchOverlay } from './SearchOverlay';
 
 export function StoreShell({
   children,
-  collections,
+  categories,
   products,
 }: {
   children: React.ReactNode;
-  collections: Collection[];
+  categories: CategoryNode[];
   products: Product[];
 }) {
   const [infoOpen, setInfoOpen] = useState(false);
@@ -31,13 +31,14 @@ export function StoreShell({
   return (
     <div className="flex min-h-screen w-full flex-col overflow-x-clip bg-warm-50 text-warm-900 transition-colors dark:bg-warm-950 dark:text-warm-100">
       <StoreHeader
+        categories={categories}
         onSearch={() => setSearchOpen(true)}
         onOpenMobileNav={() => setMobileNavOpen(true)}
       />
 
       <main className="flex-1">{children}</main>
 
-      <StoreFooter onInfo={openInfo} />
+      <StoreFooter categories={categories} onInfo={openInfo} />
 
       <CartDrawer />
 
@@ -51,7 +52,7 @@ export function StoreShell({
       <MobileNavigationDrawer
         open={mobileNavOpen}
         onClose={() => setMobileNavOpen(false)}
-        collections={collections}
+        categories={categories}
         onInfo={openInfo}
       />
 

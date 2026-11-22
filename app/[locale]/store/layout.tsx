@@ -2,7 +2,7 @@ import { notFound } from 'next/navigation';
 import { CartProvider } from '@/components/shiny/CartContext';
 import { I18nProvider } from '@/components/shiny/I18nProvider';
 import { StoreShell } from '@/components/shiny/StoreShell';
-import { getCollections, getProducts } from '@/lib/catalog';
+import { getCategoryTree, getProducts } from '@/lib/catalog';
 import { isLocale } from '@/lib/i18n/config';
 import { getDefaultDeliveryFeeDzd, getDeliveryFees } from '@/lib/pricing';
 
@@ -21,9 +21,9 @@ export default async function StoreLayout({
     notFound();
   }
 
-  const [products, collections, deliveryFee, deliveryFees] = await Promise.all([
+  const [products, categories, deliveryFee, deliveryFees] = await Promise.all([
     getProducts(),
-    getCollections(),
+    getCategoryTree(),
     getDefaultDeliveryFeeDzd(),
     getDeliveryFees(),
   ]);
@@ -31,7 +31,7 @@ export default async function StoreLayout({
   return (
     <I18nProvider locale={locale}>
       <CartProvider deliveryFee={deliveryFee} deliveryFees={deliveryFees}>
-        <StoreShell collections={collections} products={products}>
+        <StoreShell categories={categories} products={products}>
           {children}
         </StoreShell>
       </CartProvider>

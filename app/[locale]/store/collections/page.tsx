@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { CatalogView } from '@/components/shiny/CatalogView';
-import { getCollections, getProducts } from '@/lib/catalog';
+import { getCategoryTree, getProducts } from '@/lib/catalog';
 import { defaultLocale, isLocale } from '@/lib/i18n/config';
 import { getDictionary } from '@/lib/i18n/dictionaries';
 import { buildStoreMetadata } from '@/lib/i18n/metadata';
@@ -23,19 +23,22 @@ export async function generateMetadata({
 }
 
 export default async function CollectionsPage() {
-  const [products, collections] = await Promise.all([
+  const [products, categories] = await Promise.all([
     getProducts(),
-    getCollections(),
+    getCategoryTree(),
   ]);
 
   return (
     <CatalogView
       products={products}
       category="All"
-      categories={collections.map((collection) => ({
-        slug: collection.slug,
-        name: collection.name,
+      categorySlug=""
+      categoryPath={[]}
+      categories={categories.map((category) => ({
+        slug: category.slug,
+        name: category.name,
       }))}
+      subcategories={[]}
     />
   );
 }

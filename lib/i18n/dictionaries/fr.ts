@@ -20,7 +20,7 @@ const infoSections: InfoSection[] = [
     icon: 'card',
     title: 'Paiement',
     description:
-      "Les commandes sont passées directement sur le site. Notre équipe vous confirmera les options de paiement disponibles après réception de votre commande.",
+      'Les commandes sont passées directement sur le site. Notre équipe vous confirmera les options de paiement disponibles après réception de votre commande.',
     topic: 'Payment',
   },
   {
@@ -86,7 +86,7 @@ const faqs: FaqItem[] = [
     topic: 'Payment',
     question: 'Comment payer ?',
     answer:
-      "Les commandes sont passées directement sur le site. Notre équipe vous confirmera les options de paiement disponibles après réception de votre commande.",
+      'Les commandes sont passées directement sur le site. Notre équipe vous confirmera les options de paiement disponibles après réception de votre commande.',
   },
   {
     topic: 'Returns',
@@ -96,7 +96,7 @@ const faqs: FaqItem[] = [
   },
   {
     topic: 'FAQ',
-    question: "Comment entretenir mes bijoux ?",
+    question: 'Comment entretenir mes bijoux ?',
     answer:
       "Éloignez vos bijoux de l'eau, du parfum et des produits chimiques agressifs. Rangez-les séparément et polissez-les délicatement avec un chiffon doux.",
   },
@@ -149,6 +149,7 @@ export const fr: Dictionary = {
       "Découvrez bagues, colliers, bracelets et boucles d'oreilles pensés pour accompagner chaque instant — sélectionnés avec soin et livrés partout en Algérie.",
     shopNow: 'Acheter',
     discover: 'Découvrir SHINY',
+    visitStore: 'Visitez le store',
     imageAlt: 'Femme souriante portant des bijoux dorés',
   },
   home: {
@@ -202,6 +203,9 @@ export const fr: Dictionary = {
     inStock: 'En stock — prêt à être préparé pour la livraison.',
     unavailable: 'Actuellement indisponible dans cette combinaison.',
     addToCart: 'Ajouter au panier',
+    includedInSet: 'Inclus dans ce coffret',
+    bundleQuantity: 'Quantité',
+    bundleNote: 'Ce coffret est vendu comme un seul produit.',
     quantity: 'quantité de',
     decreaseQuantity: 'Diminuer la quantité de',
     increaseQuantity: 'Augmenter la quantité de',
@@ -219,13 +223,13 @@ export const fr: Dictionary = {
     completeLook: 'Complétez le look',
     soldOut: 'Épuisé',
     detailView: 'vue détaillée',
+    galleryImage: 'image',
     previousProducts: 'Produits précédents',
     nextProducts: 'Produits suivants',
   },
   cart: {
     title: 'Panier',
-    deliveryBanner:
-      "Livraison disponible dans les 58 wilayas d'Algérie",
+    deliveryBanner: "Livraison disponible dans les 58 wilayas d'Algérie",
     emptyTitle: 'Votre panier est vide',
     emptyBody:
       'Découvrez des pièces soignées, pensées pour être portées chaque jour.',
@@ -241,8 +245,7 @@ export const fr: Dictionary = {
     emptyCartBody:
       'Explorez la collection et trouvez la pièce qui vous ressemble.',
     continueShoppingLower: 'Continuer mes achats',
-    totalInclusive:
-      'Total tout compris, livraison dans votre wilaya incluse.',
+    totalInclusive: 'Total tout compris, livraison dans votre wilaya incluse.',
     closeAria: 'Fermer le panier',
     decrease: 'Diminuer la quantité de',
     increase: 'Augmenter la quantité de',
@@ -270,12 +273,10 @@ export const fr: Dictionary = {
     finalAmount:
       'Il s’agit du montant final de votre commande, livraison dans votre wilaya incluse.',
     cartEmptyTitle: 'Votre panier est vide',
-    cartEmptyBody:
-      'Ajoutez une pièce à votre panier avant de passer commande.',
+    cartEmptyBody: 'Ajoutez une pièce à votre panier avant de passer commande.',
     exploreCollection: 'Explorer la collection',
     errors: {
-      checkFields:
-        'Veuillez vérifier les champs signalés et réessayer.',
+      checkFields: 'Veuillez vérifier les champs signalés et réessayer.',
       name: 'Veuillez saisir votre nom complet.',
       nameLong: 'Le nom est trop long.',
       phone:
@@ -289,10 +290,8 @@ export const fr: Dictionary = {
         'Votre panier n’a pas pu être lu. Veuillez actualiser et réessayer.',
       cartInvalid:
         'Votre panier est invalide. Veuillez actualiser et réessayer.',
-      productUnavailable:
-        'Un produit de votre panier n’est plus disponible.',
-      variantUnavailable:
-        '{product} n’est plus disponible dans cette option.',
+      productUnavailable: 'Un produit de votre panier n’est plus disponible.',
+      variantUnavailable: '{product} n’est plus disponible dans cette option.',
       stockLeft:
         'Il ne reste que {stock} exemplaire(s) de {product} dans cette option.',
       orderFailed:
@@ -313,8 +312,7 @@ export const fr: Dictionary = {
     description:
       'Bijoux et accessoires contemporains, sélectionnés pour être portés chaque jour.',
     rights: 'Tous droits réservés.',
-    deliveryNote:
-      "Livraison disponible dans les 58 wilayas d'Algérie.",
+    deliveryNote: "Livraison disponible dans les 58 wilayas d'Algérie.",
     titles: {
       Catalog: 'Catalogue',
       Information: 'Informations',
@@ -339,7 +337,7 @@ export const fr: Dictionary = {
   language: {
     label: 'Langue',
     fr: 'Français',
-    en: 'English',
+    en: 'Anglais',
     ar: 'العربية',
     switchTo: 'Changer de langue',
   },

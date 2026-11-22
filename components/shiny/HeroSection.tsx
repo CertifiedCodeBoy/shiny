@@ -1,7 +1,7 @@
 import Image from 'next/image';
 import { ArrowRight } from 'lucide-react';
 import { heroImage } from '@/data/shiny/collections';
-import { outlinePrimaryButton, secondaryButton } from '@/lib/shiny';
+import { primaryButton } from '@/lib/shiny';
 import { getRequestI18n } from '@/lib/i18n/server';
 import { LocaleLink } from './LocaleLink';
 
@@ -22,19 +22,13 @@ export async function HeroSection() {
           <p className="mt-6 max-w-sm text-sm leading-7 text-warm-600 dark:text-warm-300">
             {dict.hero.description}
           </p>
-          <div className="mt-8 flex flex-wrap items-center gap-3">
-            <LocaleLink href="/store/collections" className={secondaryButton}>
-              {dict.hero.shopNow}
+          <div className="mt-8">
+            <LocaleLink href="/store/collections" className={primaryButton}>
+              {dict.hero.visitStore}
               <ArrowRight
                 className="ms-2 h-4 w-4 rtl:rotate-180"
                 aria-hidden="true"
               />
-            </LocaleLink>
-            <LocaleLink
-              href="/store#about"
-              className={`${outlinePrimaryButton} border-transparent px-0 hover:bg-transparent dark:hover:bg-transparent`}
-            >
-              {dict.hero.discover}
             </LocaleLink>
           </div>
         </div>

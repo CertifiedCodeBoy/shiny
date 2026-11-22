@@ -2,7 +2,7 @@
 
 import { X } from 'lucide-react';
 import { ThemeSwitch } from '@/components/shared/ThemeSwitch';
-import type { Collection } from '@/data/shiny/types';
+import type { CategoryNode } from '@/data/shiny/types';
 import { DrawerShell } from './DrawerShell';
 import { BrandWordmark } from './BrandWordmark';
 import { LanguageSwitcher } from './LanguageSwitcher';
@@ -12,15 +12,24 @@ import { useI18n } from './I18nProvider';
 export function MobileNavigationDrawer({
   open,
   onClose,
-  collections,
+  categories,
   onInfo,
 }: {
   open: boolean;
   onClose: () => void;
-  collections: Collection[];
-  onInfo: (id: string) => void;
+  categories: CategoryNode[];
+  onInfo: (infoId: string) => void;
 }) {
   const { dict } = useI18n();
+
+  const categoryLinks: { slug: string; name: string }[] = [];
+  const collectCategories = (nodes: CategoryNode[]) => {
+    for (const node of nodes) {
+      categoryLinks.push({ slug: node.slug, name: node.name });
+      collectCategories(node.children);
+    }
+  };
+  collectCategories(categories);
 
   const primaryLinks = [
     { label: dict.nav.home, href: '/store' },
@@ -43,7 +52,11 @@ export function MobileNavigationDrawer({
       widthClass="w-[90vw] max-w-sm"
     >
       <div className="flex h-16 shrink-0 items-center justify-between border-b border-warm-200 px-5 dark:border-warm-800">
-        <LocaleLink href="/store" onClick={onClose} aria-label={dict.nav.homeAria}>
+        <LocaleLink
+          href="/store"
+          onClick={onClose}
+          aria-label={dict.nav.homeAria}
+        >
           <BrandWordmark className="text-2xl" />
         </LocaleLink>
         <div className="flex items-center gap-1">
@@ -79,14 +92,14 @@ export function MobileNavigationDrawer({
             {dict.nav.shopByCategory}
           </p>
           <div className="grid grid-cols-2 gap-2">
-            {collections.map((collection) => (
+            {categoryLinks.map((category) => (
               <LocaleLink
-                key={collection.id}
-                href={`/store/collections/${collection.slug}`}
+                key={category.slug}
+                href={`/store/collections/${category.slug}`}
                 onClick={onClose}
                 className="border border-warm-300 px-3 py-2 text-start text-xs uppercase tracking-[0.1em] text-warm-700 transition-colors hover:border-primary-500 hover:text-primary-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-400 dark:border-warm-700 dark:text-warm-200 dark:hover:border-primary-400 dark:hover:text-primary-300"
               >
-                {collection.name}
+                {category.name}
               </LocaleLink>
             ))}
           </div>

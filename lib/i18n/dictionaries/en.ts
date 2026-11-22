@@ -1,8 +1,4 @@
-import {
-  brandDescription,
-  faqs,
-  infoSections,
-} from '@/data/shiny/content';
+import { brandDescription, faqs, infoSections } from '@/data/shiny/content';
 
 export const en = {
   meta: {
@@ -45,6 +41,7 @@ export const en = {
       'Discover rings, necklaces, bracelets and earrings designed to complement every moment — thoughtfully selected and delivered across Algeria.',
     shopNow: 'Shop Now',
     discover: 'Discover SHINY',
+    visitStore: 'Visit the Store',
     imageAlt: 'Smiling woman wearing gold jewellery',
   },
   home: {
@@ -98,6 +95,9 @@ export const en = {
     inStock: 'In stock — ready to be prepared for delivery.',
     unavailable: 'Currently unavailable in this combination.',
     addToCart: 'Add to Cart',
+    includedInSet: 'Included in this set',
+    bundleQuantity: 'Quantity',
+    bundleNote: 'This set is sold as one product.',
     quantity: 'quantity of',
     decreaseQuantity: 'Decrease quantity of',
     increaseQuantity: 'Increase quantity of',
@@ -115,6 +115,7 @@ export const en = {
     completeLook: 'Complete the look',
     soldOut: 'Sold out',
     detailView: 'detail view',
+    galleryImage: 'image',
     previousProducts: 'Previous products',
     nextProducts: 'Next products',
   },
@@ -135,8 +136,7 @@ export const en = {
     emptyCartBody:
       'Explore the collection and find the piece that feels like you.',
     continueShoppingLower: 'Continue shopping',
-    totalInclusive:
-      'All-inclusive total, including delivery to your wilaya.',
+    totalInclusive: 'All-inclusive total, including delivery to your wilaya.',
     closeAria: 'Close shopping cart',
     decrease: 'Decrease quantity of',
     increase: 'Increase quantity of',
@@ -164,25 +164,21 @@ export const en = {
     finalAmount:
       'This is the final amount for your order, including delivery to your wilaya.',
     cartEmptyTitle: 'Your cart is empty',
-    cartEmptyBody:
-      'Add a piece to your cart before continuing to checkout.',
+    cartEmptyBody: 'Add a piece to your cart before continuing to checkout.',
     exploreCollection: 'Explore the collection',
     errors: {
       checkFields: 'Please check the highlighted fields and try again.',
       name: 'Please enter your full name.',
       nameLong: 'Name is too long.',
-      phone:
-        'Enter a valid Algerian phone number (e.g. 0550 00 00 00).',
+      phone: 'Enter a valid Algerian phone number (e.g. 0550 00 00 00).',
       email: 'Enter a valid email.',
       wilaya: 'Please choose your wilaya.',
       commune: 'Please enter your commune.',
       address: 'Please enter your delivery address.',
       cartEmpty: 'Your cart is empty.',
-      cartUnreadable:
-        'Your cart could not be read. Please refresh and retry.',
+      cartUnreadable: 'Your cart could not be read. Please refresh and retry.',
       cartInvalid: 'Your cart is invalid. Please refresh and retry.',
-      productUnavailable:
-        'A product in your cart is no longer available.',
+      productUnavailable: 'A product in your cart is no longer available.',
       variantUnavailable: '{product} is no longer available in that option.',
       stockLeft: 'Only {stock} of {product} left in that option.',
       orderFailed: 'We could not place your order. Please try again.',
@@ -202,8 +198,7 @@ export const en = {
     description:
       'Contemporary jewellery and accessories, selected to be worn every day.',
     rights: 'All rights reserved.',
-    deliveryNote:
-      'Delivery available across all 58 Algerian wilayas.',
+    deliveryNote: 'Delivery available across all 58 Algerian wilayas.',
     titles: {
       Catalog: 'Catalog',
       Information: 'Information',

@@ -6,7 +6,7 @@ export const defaultLocale: Locale = 'fr';
 
 export const localeLabels: Record<Locale, string> = {
   fr: 'Français',
-  en: 'English',
+  en: 'Anglais',
   ar: 'العربية',
 };
 

@@ -2,9 +2,10 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { CatalogView } from '@/components/shiny/CatalogView';
 import {
-  getCollectionBySlug,
-  getCollections,
-  getProducts,
+  findCategory,
+  findCategoryPath,
+  getCategoryTree,
+  getProductsForCategorySlug,
 } from '@/lib/catalog';
 import { defaultLocale, isLocale } from '@/lib/i18n/config';
 import { getDictionary } from '@/lib/i18n/dictionaries';
@@ -18,14 +19,14 @@ export async function generateMetadata({
   const { locale: rawLocale, category } = await params;
   const locale = isLocale(rawLocale) ? rawLocale : defaultLocale;
   const dict = getDictionary(locale);
-  const collection = await getCollectionBySlug(category);
+  const tree = await getCategoryTree();
+  const record = findCategory(tree, category);
 
   return buildStoreMetadata({
     locale,
     path: `/store/collections/${category}`,
-    title: collection?.name ?? dict.meta.collectionFallbackTitle,
-    description:
-      collection?.description ?? dict.meta.collectionFallbackDescription,
+    title: record?.name ?? dict.meta.collectionFallbackTitle,
+    description: record?.description ?? dict.meta.collectionFallbackDescription,
   });
 }
 
@@ -35,24 +36,35 @@ export default async function CollectionPage({
   params: Promise<{ locale: string; category: string }>;
 }) {
   const { category } = await params;
-  const [collection, products, collections] = await Promise.all([
-    getCollectionBySlug(category),
-    getProducts(),
-    getCollections(),
+  const [tree, products] = await Promise.all([
+    getCategoryTree(),
+    getProductsForCategorySlug(category),
   ]);
+  const record = findCategory(tree, category);
 
-  if (!collection) {
+  if (!record) {
     notFound();
   }
+
+  const path = findCategoryPath(tree, category);
+  const parent =
+    path.length > 1 ? findCategory(tree, path[path.length - 2].slug) : record;
+  const visibleSubcategories =
+    record.children.length > 0 ? record.children : (parent?.children ?? []);
+  const toLink = (item: { slug: string; name: string }) => ({
+    slug: item.slug,
+    name: item.name,
+  });
 
   return (
     <CatalogView
       products={products}
-      category={collection.name}
-      categories={collections.map((item) => ({
-        slug: item.slug,
-        name: item.name,
-      }))}
+      category={record.name}
+      categorySlug={record.slug}
+      categoryPath={path.map(toLink)}
+      categories={tree.map(toLink)}
+      subcategories={visibleSubcategories.map(toLink)}
+      subcategoryParent={parent ? toLink(parent) : undefined}
     />
   );
 }

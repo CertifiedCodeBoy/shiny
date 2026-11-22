@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import { useMemo, useState } from 'react';
 import { Truck } from 'lucide-react';
 import type { Product } from '@/data/shiny/types';
@@ -11,6 +12,7 @@ import { Breadcrumb } from './Breadcrumb';
 import { ProductGallery } from './ProductGallery';
 import { ProductCarousel } from './ProductCarousel';
 import { QuantityControl } from './QuantityControl';
+import { LocaleLink } from './LocaleLink';
 import { useI18n } from './I18nProvider';
 
 export function ProductDetailView({
@@ -36,7 +38,15 @@ export function ProductDetailView({
     [product.variants, metal, size],
   );
 
-  const inStock = (selectedVariant?.stock ?? 0) > 0;
+  const isBundle = product.productType !== 'SIMPLE';
+  const isJewelry = product.categoryPath.some(
+    (category) => category.slug === 'jewelry',
+  );
+  const maxQuantity = isBundle ? product.stock : (selectedVariant?.stock ?? 0);
+  const inStock = maxQuantity > 0;
+  const displayQuantity = Math.min(quantity, Math.max(1, maxQuantity || 1));
+  const leafCategory = product.categoryPath[product.categoryPath.length - 1];
+  const categoryLabel = leafCategory?.name ?? product.category;
 
   return (
     <>
@@ -45,10 +55,18 @@ export function ProductDetailView({
           items={[
             { label: dict.nav.home, href: '/store' },
             { label: dict.nav.catalog, href: '/store/collections' },
-            {
-              label: product.category,
-              href: `/store/collections/${product.collectionSlug ?? product.category.toLowerCase()}`,
-            },
+            ...product.categoryPath.slice(0, -1).map((category) => ({
+              label: category.name,
+              href: `/store/collections/${category.slug}`,
+            })),
+            ...(leafCategory
+              ? [
+                  {
+                    label: categoryLabel,
+                    href: `/store/collections/${leafCategory.slug}`,
+                  },
+                ]
+              : [{ label: product.category }]),
             { label: product.name },
           ]}
         />
@@ -56,11 +74,11 @@ export function ProductDetailView({
 
       <div className="mx-auto w-full max-w-[1600px] px-4 py-8 sm:px-6 lg:px-8 lg:py-12 xl:px-12">
         <div className="grid gap-10 lg:grid-cols-[1.55fr_1fr] lg:gap-14">
-          <ProductGallery product={product} />
+          <ProductGallery key={product.id} product={product} />
 
           <div className="lg:sticky lg:top-24 lg:self-start">
             <p className="text-[0.625rem] uppercase tracking-[0.22em] text-primary-600 dark:text-primary-300">
-              {product.category}
+              {categoryLabel}
             </p>
             <h1 className="mt-3 font-display text-3xl font-medium leading-tight tracking-[-0.02em] sm:text-4xl">
               {product.name}
@@ -72,7 +90,48 @@ export function ProductDetailView({
               {product.description}
             </p>
 
-            {product.metals.length > 0 ? (
+            {isBundle && product.bundleItems.length > 0 ? (
+              <div className="mt-6 border border-warm-200 p-4 dark:border-warm-800">
+                <p className="text-[0.6875rem] uppercase tracking-[0.16em] text-primary-600 dark:text-primary-300">
+                  {dict.product.includedInSet}
+                </p>
+                <ul className="mt-3 divide-y divide-warm-200 dark:divide-warm-800">
+                  {product.bundleItems.map((item) => (
+                    <li key={item.id} className="flex items-center gap-3 py-3">
+                      <span className="relative aspect-square w-14 shrink-0 overflow-hidden bg-warm-100 dark:bg-warm-800">
+                        <Image
+                          src={item.image}
+                          alt=""
+                          fill
+                          unoptimized
+                          sizes="56px"
+                          className="object-cover"
+                        />
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <LocaleLink
+                          href={`/store/products/${item.slug}`}
+                          className="block truncate text-sm transition-colors hover:text-primary-600 dark:hover:text-primary-300"
+                        >
+                          {item.name}
+                        </LocaleLink>
+                        <span className="mt-0.5 block text-xs text-warm-500 dark:text-warm-400">
+                          {dict.product.bundleQuantity}: {item.quantity}
+                        </span>
+                      </span>
+                      <span className="text-sm text-warm-600 dark:text-warm-300">
+                        {formatPrice(item.price, locale)}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+                <p className="mt-3 text-xs text-warm-500 dark:text-warm-400">
+                  {dict.product.bundleNote}
+                </p>
+              </div>
+            ) : null}
+
+            {!isBundle && isJewelry && product.metals.length > 0 ? (
               <div className="mt-7">
                 <div className="flex items-center justify-between">
                   <span className="text-[0.6875rem] uppercase tracking-[0.14em] text-warm-600 dark:text-warm-300">
@@ -100,7 +159,7 @@ export function ProductDetailView({
               </div>
             ) : null}
 
-            {product.sizes.length > 0 ? (
+            {!isBundle && product.sizes.length > 0 ? (
               <div className="mt-5">
                 <div className="flex items-center justify-between">
                   <span className="text-[0.6875rem] uppercase tracking-[0.14em] text-warm-600 dark:text-warm-300">
@@ -141,8 +200,9 @@ export function ProductDetailView({
 
             <div className="mt-4 flex items-stretch gap-2">
               <QuantityControl
-                quantity={quantity}
+                quantity={displayQuantity}
                 onChange={setQuantity}
+                max={maxQuantity}
                 label={`${dict.product.quantity} ${product.name}`}
                 className="h-12"
               />
@@ -150,7 +210,7 @@ export function ProductDetailView({
                 type="button"
                 disabled={!inStock}
                 onClick={() => {
-                  addItem(product, metal, size, quantity);
+                  addItem(product, metal, size, displayQuantity);
                   openCart();
                 }}
                 className={cn(primaryButton, 'flex-1 px-2')}

@@ -8,14 +8,17 @@ export function QuantityControl({
   quantity,
   onChange,
   className,
-  label = 'quantity',
+  label = 'quantité',
+  max = Infinity,
 }: {
   quantity: number;
   onChange: (quantity: number) => void;
   className?: string;
   label?: string;
+  max?: number;
 }) {
   const { dict } = useI18n();
+  const limit = max > 0 ? max : Infinity;
   return (
     <div
       className={cn(
@@ -41,8 +44,9 @@ export function QuantityControl({
       <button
         type="button"
         aria-label={`${dict.product.increaseQuantity} ${label}`}
-        onClick={() => onChange(quantity + 1)}
-        className="flex h-full w-10 items-center justify-center text-warm-700 transition-colors hover:bg-warm-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-400 dark:text-warm-200 dark:hover:bg-warm-800"
+        onClick={() => onChange(Math.min(limit, quantity + 1))}
+        disabled={quantity >= limit}
+        className="flex h-full w-10 items-center justify-center text-warm-700 transition-colors hover:bg-warm-100 disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-400 dark:text-warm-200 dark:hover:bg-warm-800"
       >
         <Plus className="h-3.5 w-3.5" aria-hidden="true" />
       </button>

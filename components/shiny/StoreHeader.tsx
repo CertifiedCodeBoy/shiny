@@ -1,6 +1,7 @@
 'use client';
 
 import { Menu, Search, ShoppingBag } from 'lucide-react';
+import type { CategoryNode } from '@/data/shiny/types';
 import { ThemeSwitch } from '@/components/shared/ThemeSwitch';
 import { useCart } from './CartContext';
 import { BrandWordmark } from './BrandWordmark';
@@ -11,9 +12,11 @@ import { iconButton } from '@/lib/shiny';
 import { cn } from '@/lib/utils';
 
 export function StoreHeader({
+  categories,
   onSearch,
   onOpenMobileNav,
 }: {
+  categories: CategoryNode[];
   onSearch: () => void;
   onOpenMobileNav: () => void;
 }) {
@@ -21,7 +24,10 @@ export function StoreHeader({
   const { itemCount, openCart } = useCart();
 
   const navItems = [
-    { label: dict.nav.catalog, href: '/store/collections' },
+    ...categories.map((category) => ({
+      label: category.name,
+      href: `/store/collections/${category.slug}`,
+    })),
     { label: dict.nav.about, href: '/store#about' },
     { label: dict.nav.delivery, href: '/store#delivery' },
   ];

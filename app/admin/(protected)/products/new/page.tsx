@@ -11,9 +11,17 @@ export default async function AdminProductCreatePage({
   searchParams: Promise<{ error?: string }>;
 }) {
   const query = await searchParams;
-  const collections = await prisma.collection.findMany({
-    orderBy: { sortOrder: 'asc' },
-  });
+  const [collections, categories, components] = await Promise.all([
+    prisma.collection.findMany({ orderBy: { sortOrder: 'asc' } }),
+    prisma.category.findMany({
+      orderBy: [{ sortOrder: 'asc' }, { name: 'asc' }],
+    }),
+    prisma.product.findMany({
+      where: { status: 'active', productType: 'SIMPLE' },
+      orderBy: { name: 'asc' },
+      select: { id: true, name: true },
+    }),
+  ]);
 
   return (
     <div className="max-w-4xl">
@@ -49,7 +57,33 @@ export default async function AdminProductCreatePage({
           </label>
           <label className="block text-xs uppercase tracking-[0.1em] text-warm-600 dark:text-warm-300">
             Category
-            <input name="category" className={fieldClass} required />
+            <select name="categoryId" className={fieldClass} required>
+              <option value="">Select a category</option>
+              {categories.map((category) => (
+                <option key={category.id} value={category.id}>
+                  {category.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="block text-xs uppercase tracking-[0.1em] text-warm-600 dark:text-warm-300">
+            Product type
+            <select
+              name="productType"
+              defaultValue="SIMPLE"
+              className={fieldClass}
+            >
+              <option value="SIMPLE">Simple product</option>
+              <option value="BUNDLE">Bundle / set</option>
+            </select>
+          </label>
+          <label className="block text-xs uppercase tracking-[0.1em] text-warm-600 dark:text-warm-300">
+            SKU (optional)
+            <input
+              name="sku"
+              placeholder="Generated from slug when empty"
+              className={fieldClass}
+            />
           </label>
           <label className="block text-xs uppercase tracking-[0.1em] text-warm-600 dark:text-warm-300">
             Price (DA)
@@ -135,6 +169,38 @@ export default async function AdminProductCreatePage({
             className="mt-1 w-full border border-warm-300 bg-transparent px-2 py-2 text-sm dark:border-warm-700"
           />
         </label>
+
+        <div>
+          <h2 className="font-display text-xl font-medium">
+            Bundle components
+          </h2>
+          <p className="mt-1 text-xs text-warm-500 dark:text-warm-400">
+            Select this section only for bundles. Stock is calculated from the
+            selected components.
+          </p>
+          <div className="mt-3 space-y-2">
+            {[0, 1, 2].map((index) => (
+              <div key={index} className="grid gap-2 sm:grid-cols-[1fr_100px]">
+                <select name="bundleComponentId" className={fieldClass}>
+                  <option value="">No component</option>
+                  {components.map((component) => (
+                    <option key={component.id} value={component.id}>
+                      {component.name}
+                    </option>
+                  ))}
+                </select>
+                <input
+                  name="bundleQuantity"
+                  type="number"
+                  min={1}
+                  defaultValue={1}
+                  className={fieldClass}
+                  aria-label="Component quantity"
+                />
+              </div>
+            ))}
+          </div>
+        </div>
 
         <button
           type="submit"

@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { HomeView } from '@/components/shiny/HomeView';
-import { getCollections, getProducts } from '@/lib/catalog';
+import { getCategoryTree, getProducts } from '@/lib/catalog';
 import { defaultLocale, isLocale } from '@/lib/i18n/config';
 import { getDictionary } from '@/lib/i18n/dictionaries';
 import { buildStoreMetadata } from '@/lib/i18n/metadata';
@@ -23,9 +23,9 @@ export async function generateMetadata({
 }
 
 export default async function StoreHomePage() {
-  const [collections, products] = await Promise.all([
-    getCollections(),
+  const [categories, products] = await Promise.all([
+    getCategoryTree(),
     getProducts(),
   ]);
-  return <HomeView collections={collections} products={products} />;
+  return <HomeView categories={categories} products={products} />;
 }

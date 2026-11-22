@@ -149,6 +149,7 @@ export const ar: Dictionary = {
       'اكتشفي الخواتم والقلادات والأساور والأقراط المصممة لترافق كل لحظة — مختارة بعناية وموصولة إلى جميع أنحاء الجزائر.',
     shopNow: 'تسوّقي الآن',
     discover: 'اكتشفي SHINY',
+    visitStore: 'تصفحي المتجر',
     imageAlt: 'امرأة مبتسمة ترتدي مجوهرات ذهبية',
   },
   home: {
@@ -182,8 +183,7 @@ export const ar: Dictionary = {
     name: 'الاسم',
     noPieces: 'لا توجد قطع متاحة هنا حالياً. استكشفي',
     allJewellery: 'كل المجوهرات',
-    descriptionFallback:
-      'اكتشفي قطعاً مدروسة صُممت لتُلبس كل يوم.',
+    descriptionFallback: 'اكتشفي قطعاً مدروسة صُممت لتُلبس كل يوم.',
     descriptions: {
       All: 'اكتشفي مجموعة SHINY — لمسات ذهبية نحتية ولآلئ مضيئة وقطعاً معبّرة بهدوء، مصممة لتُلبس كل يوم.',
       Rings:
@@ -202,6 +202,9 @@ export const ar: Dictionary = {
     inStock: 'متوفر — جاهز للتحضير للتوصيل.',
     unavailable: 'غير متوفر حالياً بهذه التركيبة.',
     addToCart: 'أضيفي إلى السلة',
+    includedInSet: 'مضمن في هذه المجموعة',
+    bundleQuantity: 'الكمية',
+    bundleNote: 'هذه المجموعة تُباع كمنتج واحد.',
     quantity: 'كمية',
     decreaseQuantity: 'إنقاص كمية',
     increaseQuantity: 'زيادة كمية',
@@ -219,6 +222,7 @@ export const ar: Dictionary = {
     completeLook: 'أكملي الإطلالة',
     soldOut: 'نفدت الكمية',
     detailView: 'عرض تفصيلي',
+    galleryImage: 'صورة',
     previousProducts: 'المنتجات السابقة',
     nextProducts: 'المنتجات التالية',
   },
@@ -263,8 +267,7 @@ export const ar: Dictionary = {
     pieces: 'قطعة',
     delivery: 'التوصيل',
     totalAllInclusive: 'الإجمالي (شامل كل شيء)',
-    finalAmount:
-      'هذا هو المبلغ النهائي لطلبك، بما في ذلك التوصيل إلى ولايتك.',
+    finalAmount: 'هذا هو المبلغ النهائي لطلبك، بما في ذلك التوصيل إلى ولايتك.',
     cartEmptyTitle: 'سلتك فارغة',
     cartEmptyBody: 'أضيفي قطعة إلى سلتك قبل إتمام الطلب.',
     exploreCollection: 'استكشفي المجموعة',
@@ -278,10 +281,8 @@ export const ar: Dictionary = {
       commune: 'يرجى إدخال بلديتك.',
       address: 'يرجى إدخال عنوان التوصيل.',
       cartEmpty: 'سلتك فارغة.',
-      cartUnreadable:
-        'تعذّرت قراءة سلتك. يرجى تحديث الصفحة والمحاولة مجدداً.',
-      cartInvalid:
-        'سلتك غير صالحة. يرجى تحديث الصفحة والمحاولة مجدداً.',
+      cartUnreadable: 'تعذّرت قراءة سلتك. يرجى تحديث الصفحة والمحاولة مجدداً.',
+      cartInvalid: 'سلتك غير صالحة. يرجى تحديث الصفحة والمحاولة مجدداً.',
       productUnavailable: 'أحد منتجات سلتك لم يعد متوفراً.',
       variantUnavailable: '{product} لم يعد متوفراً بهذا الخيار.',
       stockLeft: 'لم يتبقَّ سوى {stock} من {product} بهذا الخيار.',
@@ -299,11 +300,9 @@ export const ar: Dictionary = {
   },
   footer: {
     tagline: 'يلمع عليكِ.',
-    description:
-      'مجوهرات وإكسسوارات معاصرة، مختارة لتُلبس كل يوم.',
+    description: 'مجوهرات وإكسسوارات معاصرة، مختارة لتُلبس كل يوم.',
     rights: 'جميع الحقوق محفوظة.',
-    deliveryNote:
-      'التوصيل متاح إلى جميع الولايات الـ58 في الجزائر.',
+    deliveryNote: 'التوصيل متاح إلى جميع الولايات الـ58 في الجزائر.',
     titles: {
       Catalog: 'الكتالوج',
       Information: 'معلومات',
@@ -334,8 +333,7 @@ export const ar: Dictionary = {
   },
   order: {
     thankYou: 'شكراً لكِ، {name}',
-    received:
-      'تم استلام طلبك. سيتواصل معك فريقنا على {phone} لتأكيد التفاصيل.',
+    received: 'تم استلام طلبك. سيتواصل معك فريقنا على {phone} لتأكيد التفاصيل.',
     reference: 'مرجع الطلب',
     summary: 'ملخص الطلب',
     total: 'الإجمالي (شامل كل شيء)',
