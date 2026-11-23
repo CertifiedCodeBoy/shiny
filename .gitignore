@@ -63,3 +63,4 @@ pnpm-debug.log*
 Thumbs.db
 .idea/
 README.md#
+.env*
