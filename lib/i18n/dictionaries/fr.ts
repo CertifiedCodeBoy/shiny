@@ -167,6 +167,7 @@ export const fr: Dictionary = {
     simpleTitle: 'Un achat simple',
     simpleText:
       'Parcourez librement, ajoutez vos pièces au panier et commandez sans compte. Aucun compte requis.',
+    othersCta: 'Et bien plus encore',
   },
   editorial: {
     eyebrow: 'La sélection SHINY',
@@ -195,6 +196,7 @@ export const fr: Dictionary = {
         'Des chaînes structurées, des joncs délicats et des rangs de perles. La touche finale qui réunit chaque look.',
       Earrings:
         "Des créoles sculpturales et des pendantes aux tons précieux pour encadrer le visage d'un éclat chaleureux et discret.",
+      Autres: 'Des pièces à découvrir au-delà de nos catégories habituelles.',
     } as Record<string, string>,
   },
   product: {

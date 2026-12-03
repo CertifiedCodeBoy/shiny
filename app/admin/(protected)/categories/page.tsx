@@ -55,7 +55,8 @@ export default async function AdminCategoriesPage({
           <h1 className="font-display text-3xl font-medium">Categories</h1>
           <p className="mt-2 text-sm text-warm-600 dark:text-warm-300">
             Manage the storefront hierarchy. Empty categories stay hidden from
-            customers until they contain published products.
+            customers until they contain published products, except Autres,
+            which is always visible for uncategorized products.
           </p>
         </div>
         <Link

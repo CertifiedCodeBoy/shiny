@@ -36,7 +36,7 @@ export async function HomeView({
         products={firstShowcase}
       />
 
-      <CollectionGrid categories={categories} />
+      <CollectionGrid categories={categories} othersCta={dict.home.othersCta} />
 
       <EditorialBanner />
 

@@ -21,12 +21,8 @@ export function ProductCategoryFields({
   const initial = categories.find(
     (category) => category.id === initialCategoryId,
   );
-  const [rootId, setRootId] = useState(
-    initial?.parentId ?? initial?.id ?? '',
-  );
-  const [subId, setSubId] = useState(
-    initial?.parentId ? initial.id : '',
-  );
+  const [rootId, setRootId] = useState(initial?.parentId ?? initial?.id ?? '');
+  const [subId, setSubId] = useState(initial?.parentId ? initial.id : '');
 
   const roots = useMemo(
     () => categories.filter((category) => !category.parentId),
@@ -102,7 +98,9 @@ export function ProductCategoryFields({
         </label>
       </div>
       <p className="text-xs text-warm-500 dark:text-warm-400">
-        Leave both dropdowns empty to sell the product without a category.
+        Products with no category are placed in Autres. If you choose a
+        top-level category without a subcategory, the product is placed in that
+        category's Autres subcategory.
       </p>
     </div>
   );

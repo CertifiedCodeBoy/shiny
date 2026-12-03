@@ -1,8 +1,15 @@
 import Image from 'next/image';
 import type { CategoryNode } from '@/data/shiny/types';
+import { isOthersCategorySlug } from '@/lib/categories';
 import { LocaleLink } from './LocaleLink';
 
-export function CollectionGrid({ categories }: { categories: CategoryNode[] }) {
+export function CollectionGrid({
+  categories,
+  othersCta,
+}: {
+  categories: CategoryNode[];
+  othersCta: string;
+}) {
   return (
     <section id="collections" className="w-full scroll-mt-24">
       <div className="grid grid-cols-2">
@@ -25,6 +32,11 @@ export function CollectionGrid({ categories }: { categories: CategoryNode[] }) {
               <span className="font-display text-xl font-medium italic tracking-[-0.01em] text-white sm:text-2xl lg:text-3xl">
                 {category.name}
               </span>
+              {isOthersCategorySlug(category.slug) ? (
+                <span className="mt-2 block text-[0.625rem] uppercase tracking-[0.24em] text-white/75">
+                  {othersCta}
+                </span>
+              ) : null}
             </div>
           </LocaleLink>
         ))}

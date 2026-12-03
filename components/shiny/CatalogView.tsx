@@ -32,23 +32,17 @@ export function CatalogView({
   const [sort, setSort] = useState<SortOption>('featured');
 
   const filtered = useMemo(() => {
-    const base = categorySlug
-      ? products.filter((product) =>
-          product.categoryPath.some((item) => item.slug === categorySlug),
-        )
-      : products;
-
     switch (sort) {
       case 'price-asc':
-        return [...base].sort((a, b) => a.price - b.price);
+        return [...products].sort((a, b) => a.price - b.price);
       case 'price-desc':
-        return [...base].sort((a, b) => b.price - a.price);
+        return [...products].sort((a, b) => b.price - a.price);
       case 'name':
-        return [...base].sort((a, b) => a.name.localeCompare(b.name));
+        return [...products].sort((a, b) => a.name.localeCompare(b.name));
       default:
-        return base;
+        return products;
     }
-  }, [products, categorySlug, sort]);
+  }, [products, sort]);
 
   const description =
     dict.catalog.descriptions[category] ?? dict.catalog.descriptionFallback;

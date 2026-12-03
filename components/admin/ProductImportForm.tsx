@@ -38,7 +38,10 @@ export function ProductImportForm() {
           </code>
           paths. Full URLs and paths beginning with / are also accepted.
         </p>
-        <form action={previewAction} className="mt-4 flex flex-wrap items-end gap-3">
+        <form
+          action={previewAction}
+          className="mt-4 flex flex-wrap items-end gap-3"
+        >
           <label className="block text-xs uppercase tracking-[0.1em] text-warm-600 dark:text-warm-300">
             CSV or Excel file
             <input
@@ -109,10 +112,7 @@ export function ProductImportForm() {
                     <td className="px-3 py-2">{row.name || '—'}</td>
                     <td className="px-3 py-2">{row.priceDzd ?? '—'}</td>
                     <td className="px-3 py-2">{row.stockQuantity ?? '—'}</td>
-                    <td className="px-3 py-2">
-                      {[row.category, row.subcategory].filter(Boolean).join(' / ') ||
-                        '—'}
-                    </td>
+                    <td className="px-3 py-2">{row.resolvedCategory}</td>
                     <td className="px-3 py-2">{row.resolvedSku}</td>
                     <td className="px-3 py-2 text-xs text-red-700 dark:text-red-300">
                       {row.errors.join(' ')}

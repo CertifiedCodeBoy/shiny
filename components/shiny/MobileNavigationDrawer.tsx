@@ -3,6 +3,7 @@
 import { X } from 'lucide-react';
 import { ThemeSwitch } from '@/components/shared/ThemeSwitch';
 import type { CategoryNode } from '@/data/shiny/types';
+import { categoryNavLabel } from '@/lib/categories';
 import { DrawerShell } from './DrawerShell';
 import { BrandWordmark } from './BrandWordmark';
 import { LanguageSwitcher } from './LanguageSwitcher';
@@ -23,10 +24,13 @@ export function MobileNavigationDrawer({
   const { dict } = useI18n();
 
   const categoryLinks: { slug: string; name: string }[] = [];
-  const collectCategories = (nodes: CategoryNode[]) => {
+  const collectCategories = (nodes: CategoryNode[], parentName?: string) => {
     for (const node of nodes) {
-      categoryLinks.push({ slug: node.slug, name: node.name });
-      collectCategories(node.children);
+      categoryLinks.push({
+        slug: node.slug,
+        name: categoryNavLabel(node.name, node.slug, parentName),
+      });
+      collectCategories(node.children, node.name);
     }
   };
   collectCategories(categories);

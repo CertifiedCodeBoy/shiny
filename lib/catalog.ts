@@ -5,6 +5,7 @@ import type {
   Product,
 } from '@/data/shiny/types';
 import { prisma } from './prisma';
+import { isOthersCategorySlug, OTHERS_CATEGORY_SLUG } from './categories';
 
 type CategoryRelation = {
   id: string;
@@ -199,7 +200,9 @@ export async function getCategoryTree(
     }
     visited.add(node.id);
     const direct = products.filter(
-      (product) => product.categoryId === node.id,
+      (product) =>
+        product.categoryId === node.id ||
+        (isOthersCategorySlug(node.slug) && !product.categoryId),
     ).length;
     return (
       direct +
@@ -214,13 +217,19 @@ export async function getCategoryTree(
     if (!node.active) {
       return null;
     }
-    if (visibleOnly && subtreeCount(node) === 0) {
+    const alwaysVisible = isOthersCategorySlug(node.slug);
+    if (visibleOnly && subtreeCount(node) === 0 && !alwaysVisible) {
       return null;
     }
     const children = node.children
       .map(filterTree)
       .filter((child): child is CategoryNode => child !== null);
-    if (visibleOnly && children.length === 0 && subtreeCount(node) === 0) {
+    if (
+      visibleOnly &&
+      children.length === 0 &&
+      subtreeCount(node) === 0 &&
+      !alwaysVisible
+    ) {
       return null;
     }
     return { ...node, children };
@@ -306,8 +315,11 @@ export async function getProductsForCategorySlug(
     return [];
   }
   const ids = collectCategoryIds(category);
+  const includeUncategorized = category.slug === OTHERS_CATEGORY_SLUG;
   return products.filter(
-    (product) => product.categoryId && ids.has(product.categoryId),
+    (product) =>
+      (product.categoryId && ids.has(product.categoryId)) ||
+      (includeUncategorized && !product.categoryId),
   );
 }
 

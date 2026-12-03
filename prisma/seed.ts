@@ -68,7 +68,7 @@ const categorySeed: {
   slug: string;
   name: string;
   description: string;
-  image: string;
+  image?: string;
   parentSlug?: string;
   sortOrder: number;
 }[] = [
@@ -163,8 +163,9 @@ const categorySeed: {
   },
   {
     slug: 'other-accessories',
-    name: 'Autres accessoires',
-    description: 'Accessoires au-delà des sacs et des cheveux.',
+    name: 'Autres',
+    description:
+      'Les accessoires qui ne rentrent pas dans nos autres catégories.',
     image:
       'https://images.pexels.com/photos/34529440/pexels-photo-34529440.jpeg?auto=compress&cs=tinysrgb&w=1200',
     parentSlug: 'accessories',
@@ -232,6 +233,15 @@ const categorySeed: {
     sortOrder: 2,
   },
   {
+    slug: 'others',
+    name: 'Autres',
+    description:
+      'Des pièces à découvrir au-delà de nos catégories habituelles.',
+    image:
+      'https://images.pexels.com/photos/18031833/pexels-photo-18031833.jpeg?auto=compress&cs=tinysrgb&w=1200',
+    sortOrder: 3,
+  },
+  {
     slug: 'skincare',
     name: 'Soins visage',
     description: "Des soins pensés pour révéler l'éclat naturel.",
@@ -275,6 +285,21 @@ const categorySeed: {
       'https://images.pexels.com/photos/16008945/pexels-photo-16008945/free-photo-of-creams-in-bottles-with-pumps-standing-on-a-mirror-and-on-yellow-background.jpeg?auto=compress&w=1200',
     parentSlug: 'beauty',
     sortOrder: 4,
+  },
+  {
+    slug: 'others-perfumes',
+    name: 'Autres',
+    description: 'Les parfums qui ne rentrent pas dans nos autres catégories.',
+    parentSlug: 'perfumes',
+    sortOrder: 5,
+  },
+  {
+    slug: 'others-beauty',
+    name: 'Autres',
+    description:
+      'Les soins et essentiels qui ne rentrent pas dans nos autres catégories.',
+    parentSlug: 'beauty',
+    sortOrder: 5,
   },
 ];
 

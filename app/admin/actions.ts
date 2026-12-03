@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { destroyAdminSession, requireAdmin } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
+import { OTHERS_CATEGORY_NAME, OTHERS_CATEGORY_SLUG } from '@/lib/categories';
 import { wilayas } from '@/data/shiny/wilayas';
 
 function parseList(value: FormDataEntryValue | null, fallback: string[]) {
@@ -31,7 +32,10 @@ async function uniqueProductSlug(base: string, excludeId?: string) {
   let index = 1;
   while (
     await prisma.product.findFirst({
-      where: { slug: candidate, ...(excludeId ? { id: { not: excludeId } } : {}) },
+      where: {
+        slug: candidate,
+        ...(excludeId ? { id: { not: excludeId } } : {}),
+      },
       select: { id: true },
     })
   ) {
@@ -46,7 +50,10 @@ async function uniqueSku(base: string, excludeId?: string) {
   let index = 1;
   while (
     await prisma.product.findFirst({
-      where: { sku: candidate, ...(excludeId ? { id: { not: excludeId } } : {}) },
+      where: {
+        sku: candidate,
+        ...(excludeId ? { id: { not: excludeId } } : {}),
+      },
       select: { id: true },
     })
   ) {
@@ -90,15 +97,37 @@ async function resolveCategory(formData: FormData) {
 
   const categoryId = String(formData.get('categoryId') ?? '') || null;
   const fallback = String(formData.get('category') ?? '').trim();
+
   if (!categoryId) {
-    return { category: fallback, categoryId: null };
+    const others = await prisma.category.findUnique({
+      where: { slug: OTHERS_CATEGORY_SLUG },
+    });
+    return {
+      category: others?.name ?? OTHERS_CATEGORY_NAME,
+      categoryId: others?.id ?? null,
+    };
   }
+
   const category = await prisma.category.findUnique({
     where: { id: categoryId },
   });
+  if (!category) {
+    return { category: fallback, categoryId: null };
+  }
+
+  if (!category.parentId) {
+    const othersChild = await prisma.category.findFirst({
+      where: { parentId: category.id, name: OTHERS_CATEGORY_NAME },
+      orderBy: { sortOrder: 'asc' },
+    });
+    if (othersChild) {
+      return { category: othersChild.name, categoryId: othersChild.id };
+    }
+  }
+
   return {
-    category: category?.name ?? fallback,
-    categoryId: category?.id ?? null,
+    category: category.name,
+    categoryId: category.id,
   };
 }
 
@@ -128,12 +157,8 @@ export async function createProductAction(formData: FormData) {
   }
 
   const { category, categoryId } = await resolveCategory(formData);
-  const slug = await uniqueProductSlug(
-    slugify(requestedSlug || name),
-  );
-  const sku = await uniqueSku(
-    requestedSku || `PRD-${slug.toUpperCase()}`,
-  );
+  const slug = await uniqueProductSlug(slugify(requestedSlug || name));
+  const sku = await uniqueSku(requestedSku || `PRD-${slug.toUpperCase()}`);
 
   let product;
   try {
@@ -176,10 +201,7 @@ export async function updateProductAction(formData: FormData) {
   const name = String(formData.get('name') ?? '').trim();
   const requestedSlug = String(formData.get('slug') ?? '').trim();
   const priceDzd = Number(formData.get('priceDzd'));
-  const nextStock = Math.max(
-    0,
-    Math.round(Number(formData.get('stock') ?? 0)),
-  );
+  const nextStock = Math.max(0, Math.round(Number(formData.get('stock') ?? 0)));
   const status = String(formData.get('status') ?? 'active');
   const description = String(formData.get('description') ?? '').trim();
   const details = String(formData.get('details') ?? '').trim();
@@ -203,14 +225,8 @@ export async function updateProductAction(formData: FormData) {
   }
 
   const { category, categoryId } = await resolveCategory(formData);
-  const slug = await uniqueProductSlug(
-    slugify(requestedSlug || name),
-    id,
-  );
-  const sku = await uniqueSku(
-    requestedSku || `PRD-${slug.toUpperCase()}`,
-    id,
-  );
+  const slug = await uniqueProductSlug(slugify(requestedSlug || name), id);
+  const sku = await uniqueSku(requestedSku || `PRD-${slug.toUpperCase()}`, id);
 
   const stockDelta = nextStock - existing.stock;
 

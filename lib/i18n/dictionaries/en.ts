@@ -59,6 +59,7 @@ export const en = {
     simpleTitle: 'Shopping made simple',
     simpleText:
       'Browse freely, add pieces to your bag and check out as a guest. No account is required.',
+    othersCta: 'And much more',
   },
   editorial: {
     eyebrow: 'The SHINY Edit',
@@ -87,6 +88,7 @@ export const en = {
         'Weighted chains, delicate bangles and pearl strands. The finishing touch that brings every look together.',
       Earrings:
         'Sculptural hoops and jewel-toned drops designed to frame the face with a warm, understated glow.',
+      Autres: 'Pieces to discover beyond our usual categories.',
     } as Record<string, string>,
   },
   product: {

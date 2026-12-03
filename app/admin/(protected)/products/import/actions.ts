@@ -3,6 +3,7 @@
 import { revalidatePath } from 'next/cache';
 import * as XLSX from 'xlsx';
 import { requireAdmin } from '@/lib/auth';
+import { OTHERS_CATEGORY_NAME, OTHERS_CATEGORY_SLUG } from '@/lib/categories';
 import { prisma } from '@/lib/prisma';
 
 export type RawImportRow = {
@@ -23,6 +24,7 @@ export type ImportRow = RawImportRow & {
   slug: string;
   resolvedSku: string;
   categoryId: string | null;
+  resolvedCategory: string;
   imageUrl: string | null;
   errors: string[];
   status: 'new' | 'update' | 'error';
@@ -154,7 +156,12 @@ function parseRowsFromBuffer(buffer: Buffer): RawImportRow[] {
   return rows;
 }
 
-type CategoryRecord = { id: string; name: string; slug: string; parentId: string | null };
+type CategoryRecord = {
+  id: string;
+  name: string;
+  slug: string;
+  parentId: string | null;
+};
 type ExistingProduct = { id: string; sku: string | null; slug: string };
 
 function validateRows(
@@ -162,11 +169,31 @@ function validateRows(
   categories: CategoryRecord[],
   existingProducts: ExistingProduct[],
 ): ImportRow[] {
-  const categoryByName = new Map<string, CategoryRecord>();
+  const categoryBySlug = new Map<string, CategoryRecord>();
+  const categoriesByName = new Map<string, CategoryRecord[]>();
   for (const category of categories) {
-    categoryByName.set(category.name.trim().toLowerCase(), category);
-    categoryByName.set(category.slug.trim().toLowerCase(), category);
+    categoryBySlug.set(category.slug.trim().toLowerCase(), category);
+    const key = category.name.trim().toLowerCase();
+    const matches = categoriesByName.get(key) ?? [];
+    matches.push(category);
+    categoriesByName.set(key, matches);
   }
+
+  const findImportedCategory = (value: string, parentId?: string) => {
+    const key = value.trim().toLowerCase();
+    const bySlug = categoryBySlug.get(key);
+    if (bySlug) {
+      if (parentId === undefined || bySlug.parentId === parentId) {
+        return bySlug;
+      }
+    }
+
+    const matches = categoriesByName.get(key) ?? [];
+    if (parentId !== undefined) {
+      return matches.find((category) => category.parentId === parentId);
+    }
+    return matches.find((category) => !category.parentId) ?? matches[0];
+  };
 
   const existingBySku = new Map<string, ExistingProduct>();
   for (const product of existingProducts) {
@@ -213,11 +240,13 @@ function validateRows(
     }
 
     let categoryId: string | null = null;
+    let resolvedCategory =
+      categoryBySlug.get(OTHERS_CATEGORY_SLUG)?.name ?? OTHERS_CATEGORY_NAME;
     const categoryRecord = raw.category
-      ? categoryByName.get(raw.category.toLowerCase())
+      ? findImportedCategory(raw.category)
       : undefined;
     const subcategoryRecord = raw.subcategory
-      ? categoryByName.get(raw.subcategory.toLowerCase())
+      ? findImportedCategory(raw.subcategory, categoryRecord?.id)
       : undefined;
 
     if (raw.category && !categoryRecord) {
@@ -234,10 +263,21 @@ function validateRows(
       } else {
         categoryId = subcategoryRecord.id;
       }
+      resolvedCategory = subcategoryRecord.name;
     } else if (subcategoryRecord) {
       categoryId = subcategoryRecord.id;
+      resolvedCategory = subcategoryRecord.name;
     } else if (categoryRecord) {
-      categoryId = categoryRecord.id;
+      const automaticChild = !categoryRecord.parentId
+        ? findImportedCategory(OTHERS_CATEGORY_NAME, categoryRecord.id)
+        : undefined;
+      const chosenCategory = automaticChild ?? categoryRecord;
+      categoryId = chosenCategory.id;
+      resolvedCategory = chosenCategory.name;
+    } else {
+      const othersCategory = categoryBySlug.get(OTHERS_CATEGORY_SLUG);
+      categoryId = othersCategory?.id ?? null;
+      resolvedCategory = othersCategory?.name ?? OTHERS_CATEGORY_NAME;
     }
 
     const baseSlug = slugify(raw.name || 'product');
@@ -291,10 +331,10 @@ function validateRows(
       slug,
       resolvedSku,
       categoryId,
+      resolvedCategory,
       imageUrl,
       errors,
-      status:
-        errors.length > 0 ? 'error' : existing ? 'update' : 'new',
+      status: errors.length > 0 ? 'error' : existing ? 'update' : 'new',
     };
   });
 }
@@ -348,9 +388,7 @@ export async function previewImportAction(
   } catch (error) {
     return {
       error:
-        error instanceof Error
-          ? error.message
-          : 'The file could not be read.',
+        error instanceof Error ? error.message : 'The file could not be read.',
     };
   }
 }
@@ -489,9 +527,7 @@ export async function confirmImportAction(
       errors.push({
         rowNumber: row.rowNumber,
         message:
-          error instanceof Error
-            ? error.message
-            : 'Could not import this row.',
+          error instanceof Error ? error.message : 'Could not import this row.',
       });
     }
   }
