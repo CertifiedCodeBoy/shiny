@@ -11,7 +11,7 @@ import {
 } from 'react';
 import type { Product } from '@/data/shiny/types';
 
-const STORAGE_KEY = 'shiny.cart.v1';
+const STORAGE_KEY = 'shiny.cart.v2';
 
 export type CartLine = {
   key: string;
@@ -20,11 +20,8 @@ export type CartLine = {
   name: string;
   price: number;
   image: string;
-  metal: string;
-  size: string;
   quantity: number;
   maxStock?: number;
-  isJewelry?: boolean;
 };
 
 type CartContextValue = {
@@ -37,12 +34,7 @@ type CartContextValue = {
   isOpen: boolean;
   openCart: () => void;
   closeCart: () => void;
-  addItem: (
-    product: Product,
-    metal: string,
-    size: string,
-    quantity?: number,
-  ) => void;
+  addItem: (product: Product, quantity?: number) => void;
   updateQuantity: (key: string, quantity: number) => void;
   removeItem: (key: string) => void;
   clearCart: () => void;
@@ -50,8 +42,7 @@ type CartContextValue = {
 
 const CartContext = createContext<CartContextValue | null>(null);
 
-const lineKey = (productId: string, metal: string, size: string) =>
-  `${productId}::${metal}::${size}`;
+const lineKey = (productId: string) => productId;
 
 export function CartProvider({
   children,
@@ -104,56 +95,41 @@ export function CartProvider({
   const openCart = useCallback(() => setIsOpen(true), []);
   const closeCart = useCallback(() => setIsOpen(false), []);
 
-  const addItem = useCallback(
-    (product: Product, metal: string, size: string, quantity = 1) => {
-      const key = lineKey(product.id, metal, size);
-      const isJewelry = product.categoryPath.some(
-        (category) => category.slug === 'jewelry',
-      );
-      const variant = product.variants.find(
-        (candidate) => candidate.metal === metal && candidate.size === size,
-      );
-      const maxStock =
-        product.productType === 'SIMPLE'
-          ? (variant?.stock ?? 0)
-          : product.stock;
-      setLines((current) => {
-        const existing = current.find((line) => line.key === key);
-        if (existing) {
-          return current.map((line) =>
-            line.key === key
-              ? {
-                  ...line,
-                  maxStock,
-                  isJewelry,
-                  quantity: Math.min(
-                    Math.max(1, maxStock || quantity),
-                    line.quantity + quantity,
-                  ),
-                }
-              : line,
-          );
-        }
-        return [
-          ...current,
-          {
-            key,
-            productId: product.id,
-            slug: product.slug,
-            name: product.name,
-            price: product.price,
-            image: product.images[0],
-            metal,
-            size,
-            quantity: Math.min(Math.max(1, maxStock || quantity), quantity),
-            maxStock,
-            isJewelry,
-          },
-        ];
-      });
-    },
-    [],
-  );
+  const addItem = useCallback((product: Product, quantity = 1) => {
+    const key = lineKey(product.id);
+    const maxStock = Math.max(0, product.stock);
+    if (maxStock === 0) {
+      return;
+    }
+
+    setLines((current) => {
+      const existing = current.find((line) => line.key === key);
+      if (existing) {
+        return current.map((line) =>
+          line.key === key
+            ? {
+                ...line,
+                maxStock,
+                quantity: Math.min(maxStock, line.quantity + quantity),
+              }
+            : line,
+        );
+      }
+      return [
+        ...current,
+        {
+          key,
+          productId: product.id,
+          slug: product.slug,
+          name: product.name,
+          price: product.price,
+          image: product.images[0],
+          quantity: Math.min(maxStock, Math.max(1, quantity)),
+          maxStock,
+        },
+      ];
+    });
+  }, []);
 
   const updateQuantity = useCallback((key: string, quantity: number) => {
     setLines((current) =>

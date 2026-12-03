@@ -2,6 +2,8 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { prisma } from '@/lib/prisma';
 import { updateProductAction } from '@/app/admin/actions';
+import { ProductCategoryFields } from '@/components/admin/ProductCategoryFields';
+import { CopyBuyLink } from '@/components/admin/CopyBuyLink';
 
 const fieldClass =
   'mt-1 h-10 w-full border border-warm-300 bg-transparent px-2 text-sm dark:border-warm-700';
@@ -16,37 +18,21 @@ export default async function AdminProductEditPage({
   const { id } = await params;
   const query = await searchParams;
 
-  const [product, collections, categories, components] = await Promise.all([
+  const [product, collections, categories] = await Promise.all([
     prisma.product.findUnique({
       where: { id },
-      include: {
-        images: { orderBy: { sortOrder: 'asc' } },
-        variants: true,
-        bundleItems: { orderBy: { sortOrder: 'asc' } },
-      },
+      include: { images: { orderBy: { sortOrder: 'asc' } } },
     }),
     prisma.collection.findMany({ orderBy: { sortOrder: 'asc' } }),
     prisma.category.findMany({
       orderBy: [{ sortOrder: 'asc' }, { name: 'asc' }],
-    }),
-    prisma.product.findMany({
-      where: { productType: 'SIMPLE' },
-      orderBy: { name: 'asc' },
-      select: { id: true, name: true },
+      select: { id: true, name: true, parentId: true },
     }),
   ]);
 
   if (!product) {
     notFound();
   }
-
-  const bundleRows = [
-    ...product.bundleItems.map((item) => ({
-      componentId: item.componentId,
-      quantity: item.quantity,
-    })),
-    { componentId: '', quantity: 1 },
-  ];
 
   return (
     <div className="max-w-4xl">
@@ -56,7 +42,10 @@ export default async function AdminProductEditPage({
       >
         ← Products
       </Link>
-      <h1 className="mt-3 font-display text-3xl font-medium">{product.name}</h1>
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+        <h1 className="font-display text-3xl font-medium">{product.name}</h1>
+        <CopyBuyLink slug={product.slug} />
+      </div>
 
       {query.saved ? (
         <p className="mt-4 border border-primary-300 bg-primary-50 px-4 py-3 text-sm text-primary-900 dark:border-primary-700 dark:bg-primary-950/50 dark:text-primary-100">
@@ -74,7 +63,7 @@ export default async function AdminProductEditPage({
 
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="block text-xs uppercase tracking-[0.1em] text-warm-600 dark:text-warm-300">
-            Name
+            Product name
             <input
               name="name"
               defaultValue={product.name}
@@ -87,47 +76,6 @@ export default async function AdminProductEditPage({
             <input
               name="slug"
               defaultValue={product.slug}
-              className={fieldClass}
-              required
-            />
-          </label>
-          <input
-            type="hidden"
-            name="category"
-            defaultValue={product.category}
-          />
-          <label className="block text-xs uppercase tracking-[0.1em] text-warm-600 dark:text-warm-300">
-            Category
-            <select
-              name="categoryId"
-              defaultValue={product.categoryId ?? ''}
-              className={fieldClass}
-              required
-            >
-              <option value="">Select a category</option>
-              {categories.map((category) => (
-                <option key={category.id} value={category.id}>
-                  {category.name}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="block text-xs uppercase tracking-[0.1em] text-warm-600 dark:text-warm-300">
-            Product type
-            <select
-              name="productType"
-              defaultValue={product.productType}
-              className={fieldClass}
-            >
-              <option value="SIMPLE">Simple product</option>
-              <option value="BUNDLE">Bundle / set</option>
-            </select>
-          </label>
-          <label className="block text-xs uppercase tracking-[0.1em] text-warm-600 dark:text-warm-300">
-            SKU
-            <input
-              name="sku"
-              defaultValue={product.sku ?? ''}
               className={fieldClass}
             />
           </label>
@@ -143,7 +91,26 @@ export default async function AdminProductEditPage({
             />
           </label>
           <label className="block text-xs uppercase tracking-[0.1em] text-warm-600 dark:text-warm-300">
-            Collection
+            Stock quantity
+            <input
+              name="stock"
+              type="number"
+              min={0}
+              defaultValue={product.stock}
+              className={fieldClass}
+              required
+            />
+          </label>
+          <label className="block text-xs uppercase tracking-[0.1em] text-warm-600 dark:text-warm-300">
+            SKU
+            <input
+              name="sku"
+              defaultValue={product.sku ?? ''}
+              className={fieldClass}
+            />
+          </label>
+          <label className="block text-xs uppercase tracking-[0.1em] text-warm-600 dark:text-warm-300">
+            Collection (optional)
             <select
               name="collectionId"
               defaultValue={product.collectionId ?? ''}
@@ -164,14 +131,19 @@ export default async function AdminProductEditPage({
               defaultValue={product.status}
               className={fieldClass}
             >
-              <option value="active">Active (published)</option>
+              <option value="active">Published</option>
               <option value="draft">Draft</option>
             </select>
           </label>
         </div>
 
+        <ProductCategoryFields
+          categories={categories}
+          initialCategoryId={product.categoryId}
+        />
+
         <label className="block text-xs uppercase tracking-[0.1em] text-warm-600 dark:text-warm-300">
-          Description
+          Description (optional)
           <textarea
             name="description"
             defaultValue={product.description}
@@ -179,23 +151,7 @@ export default async function AdminProductEditPage({
             className="mt-1 w-full border border-warm-300 bg-transparent px-2 py-2 text-sm dark:border-warm-700"
           />
         </label>
-        <label className="block text-xs uppercase tracking-[0.1em] text-warm-600 dark:text-warm-300">
-          Details
-          <textarea
-            name="details"
-            defaultValue={product.details}
-            rows={3}
-            className="mt-1 w-full border border-warm-300 bg-transparent px-2 py-2 text-sm dark:border-warm-700"
-          />
-        </label>
-        <label className="block text-xs uppercase tracking-[0.1em] text-warm-600 dark:text-warm-300">
-          Materials
-          <input
-            name="materials"
-            defaultValue={product.materials}
-            className={fieldClass}
-          />
-        </label>
+
         <label className="block text-xs uppercase tracking-[0.1em] text-warm-600 dark:text-warm-300">
           Image URLs (one per line)
           <textarea
@@ -206,69 +162,34 @@ export default async function AdminProductEditPage({
           />
         </label>
 
-        <div>
-          <h2 className="font-display text-xl font-medium">
-            Bundle components
-          </h2>
-          <p className="mt-1 text-xs text-warm-500 dark:text-warm-400">
-            Select this section only for bundles. Stock is calculated from the
-            selected components.
-          </p>
-          <div className="mt-3 space-y-2">
-            {bundleRows.map((row, index) => (
-              <div
-                key={`${row.componentId || 'empty'}-${index}`}
-                className="grid gap-2 sm:grid-cols-[1fr_100px]"
-              >
-                <select
-                  name="bundleComponentId"
-                  defaultValue={row.componentId}
-                  className={fieldClass}
-                >
-                  <option value="">No component</option>
-                  {components
-                    .filter((component) => component.id !== product.id)
-                    .map((component) => (
-                      <option key={component.id} value={component.id}>
-                        {component.name}
-                      </option>
-                    ))}
-                </select>
-                <input
-                  name="bundleQuantity"
-                  type="number"
-                  min={1}
-                  defaultValue={row.quantity}
-                  className={fieldClass}
-                  aria-label="Component quantity"
-                />
-              </div>
-            ))}
+        <details className="border border-warm-200 p-4 dark:border-warm-800">
+          <summary className="cursor-pointer text-xs uppercase tracking-[0.1em] text-warm-600 dark:text-warm-300">
+            Additional details (optional)
+          </summary>
+          <div className="mt-4 space-y-4">
+            <label className="block text-xs uppercase tracking-[0.1em] text-warm-600 dark:text-warm-300">
+              Details
+              <textarea
+                name="details"
+                defaultValue={product.details}
+                rows={3}
+                className="mt-1 w-full border border-warm-300 bg-transparent px-2 py-2 text-sm dark:border-warm-700"
+              />
+            </label>
+            <label className="block text-xs uppercase tracking-[0.1em] text-warm-600 dark:text-warm-300">
+              Materials
+              <input
+                name="materials"
+                defaultValue={product.materials}
+                className={fieldClass}
+              />
+            </label>
           </div>
-        </div>
+        </details>
 
-        <div>
-          <h2 className="font-display text-xl font-medium">Variant stock</h2>
-          <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-            {product.variants.map((variant) => (
-              <label
-                key={variant.id}
-                className="flex items-center justify-between gap-3 border border-warm-200 px-3 py-2 text-xs dark:border-warm-800"
-              >
-                <span>
-                  {variant.metal} · {variant.size}
-                </span>
-                <input
-                  name={`stock-${variant.id}`}
-                  type="number"
-                  min={0}
-                  defaultValue={variant.stock}
-                  className="h-8 w-20 border border-warm-300 bg-transparent px-2 dark:border-warm-700"
-                />
-              </label>
-            ))}
-          </div>
-        </div>
+        <p className="text-xs text-warm-500 dark:text-warm-400">
+          Changes to stock are recorded automatically in inventory history.
+        </p>
 
         <button
           type="submit"

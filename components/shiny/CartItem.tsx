@@ -17,10 +17,6 @@ export function CartItem({
   const { locale, dict } = useI18n();
   const maxQuantity =
     line.maxStock && line.maxStock > 0 ? line.maxStock : Infinity;
-  const showMetal = line.isJewelry ?? line.metal !== 'Standard';
-  const details = [showMetal ? line.metal : '', line.size]
-    .filter(Boolean)
-    .join(' · ');
 
   return (
     <div className="flex gap-4 py-5">
@@ -39,11 +35,6 @@ export function CartItem({
           <h3 className="font-display text-base font-medium leading-snug">
             {line.name}
           </h3>
-          {details ? (
-            <p className="mt-1 text-xs text-warm-500 dark:text-warm-400">
-              {details}
-            </p>
-          ) : null}
           <p className="mt-1 text-sm text-warm-500 dark:text-warm-400">
             {formatPrice(line.price, locale)}
           </p>

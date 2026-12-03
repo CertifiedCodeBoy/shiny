@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { createProductAction } from '@/app/admin/actions';
+import { ProductCategoryFields } from '@/components/admin/ProductCategoryFields';
 import { prisma } from '@/lib/prisma';
 
 const fieldClass =
@@ -11,15 +12,11 @@ export default async function AdminProductCreatePage({
   searchParams: Promise<{ error?: string }>;
 }) {
   const query = await searchParams;
-  const [collections, categories, components] = await Promise.all([
+  const [collections, categories] = await Promise.all([
     prisma.collection.findMany({ orderBy: { sortOrder: 'asc' } }),
     prisma.category.findMany({
       orderBy: [{ sortOrder: 'asc' }, { name: 'asc' }],
-    }),
-    prisma.product.findMany({
-      where: { status: 'active', productType: 'SIMPLE' },
-      orderBy: { name: 'asc' },
-      select: { id: true, name: true },
+      select: { id: true, name: true, parentId: true },
     }),
   ]);
 
@@ -35,53 +32,22 @@ export default async function AdminProductCreatePage({
 
       {query.error ? (
         <p className="mt-4 border border-primary-300 bg-primary-50 px-4 py-3 text-sm text-primary-900 dark:border-primary-700 dark:bg-primary-950/50 dark:text-primary-100">
-          Could not create the product. Check the required fields and ensure the
-          slug is unique.
+          Could not create the product. Check the name, price, stock and unique
+          fields.
         </p>
       ) : null}
 
       <form action={createProductAction} className="mt-6 space-y-5">
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="block text-xs uppercase tracking-[0.1em] text-warm-600 dark:text-warm-300">
-            Name
+            Product name
             <input name="name" className={fieldClass} required />
           </label>
           <label className="block text-xs uppercase tracking-[0.1em] text-warm-600 dark:text-warm-300">
-            Slug
+            Slug (optional)
             <input
               name="slug"
-              placeholder="my-product-slug"
-              className={fieldClass}
-              required
-            />
-          </label>
-          <label className="block text-xs uppercase tracking-[0.1em] text-warm-600 dark:text-warm-300">
-            Category
-            <select name="categoryId" className={fieldClass} required>
-              <option value="">Select a category</option>
-              {categories.map((category) => (
-                <option key={category.id} value={category.id}>
-                  {category.name}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="block text-xs uppercase tracking-[0.1em] text-warm-600 dark:text-warm-300">
-            Product type
-            <select
-              name="productType"
-              defaultValue="SIMPLE"
-              className={fieldClass}
-            >
-              <option value="SIMPLE">Simple product</option>
-              <option value="BUNDLE">Bundle / set</option>
-            </select>
-          </label>
-          <label className="block text-xs uppercase tracking-[0.1em] text-warm-600 dark:text-warm-300">
-            SKU (optional)
-            <input
-              name="sku"
-              placeholder="Generated from slug when empty"
+              placeholder="Generated from the name when empty"
               className={fieldClass}
             />
           </label>
@@ -96,7 +62,26 @@ export default async function AdminProductCreatePage({
             />
           </label>
           <label className="block text-xs uppercase tracking-[0.1em] text-warm-600 dark:text-warm-300">
-            Collection
+            Stock quantity
+            <input
+              name="stock"
+              type="number"
+              min={0}
+              defaultValue={10}
+              className={fieldClass}
+              required
+            />
+          </label>
+          <label className="block text-xs uppercase tracking-[0.1em] text-warm-600 dark:text-warm-300">
+            SKU (optional)
+            <input
+              name="sku"
+              placeholder="Generated automatically when empty"
+              className={fieldClass}
+            />
+          </label>
+          <label className="block text-xs uppercase tracking-[0.1em] text-warm-600 dark:text-warm-300">
+            Collection (optional)
             <select name="collectionId" className={fieldClass}>
               <option value="">No collection</option>
               {collections.map((collection) => (
@@ -109,98 +94,52 @@ export default async function AdminProductCreatePage({
           <label className="block text-xs uppercase tracking-[0.1em] text-warm-600 dark:text-warm-300">
             Status
             <select name="status" defaultValue="active" className={fieldClass}>
-              <option value="active">Active (published)</option>
+              <option value="active">Published</option>
               <option value="draft">Draft</option>
             </select>
           </label>
-          <label className="block text-xs uppercase tracking-[0.1em] text-warm-600 dark:text-warm-300">
-            Metals (comma separated)
-            <input
-              name="metals"
-              defaultValue="Gold, Silver"
-              className={fieldClass}
-            />
-          </label>
-          <label className="block text-xs uppercase tracking-[0.1em] text-warm-600 dark:text-warm-300">
-            Sizes (comma separated)
-            <input
-              name="sizes"
-              defaultValue="One size"
-              className={fieldClass}
-            />
-          </label>
-          <label className="block text-xs uppercase tracking-[0.1em] text-warm-600 dark:text-warm-300">
-            Initial stock per variant
-            <input
-              name="stock"
-              type="number"
-              min={0}
-              defaultValue={10}
-              className={fieldClass}
-            />
-          </label>
         </div>
 
+        <ProductCategoryFields categories={categories} />
+
         <label className="block text-xs uppercase tracking-[0.1em] text-warm-600 dark:text-warm-300">
-          Description
+          Description (optional)
           <textarea
             name="description"
             rows={3}
             className="mt-1 w-full border border-warm-300 bg-transparent px-2 py-2 text-sm dark:border-warm-700"
           />
         </label>
+
         <label className="block text-xs uppercase tracking-[0.1em] text-warm-600 dark:text-warm-300">
-          Details
-          <textarea
-            name="details"
-            rows={3}
-            className="mt-1 w-full border border-warm-300 bg-transparent px-2 py-2 text-sm dark:border-warm-700"
-          />
-        </label>
-        <label className="block text-xs uppercase tracking-[0.1em] text-warm-600 dark:text-warm-300">
-          Materials
-          <input name="materials" className={fieldClass} />
-        </label>
-        <label className="block text-xs uppercase tracking-[0.1em] text-warm-600 dark:text-warm-300">
-          Image URLs (one per line)
+          Image URLs (one per line, optional)
           <textarea
             name="images"
             rows={4}
+            placeholder="https://example.com/image.jpg"
             className="mt-1 w-full border border-warm-300 bg-transparent px-2 py-2 text-sm dark:border-warm-700"
           />
         </label>
 
-        <div>
-          <h2 className="font-display text-xl font-medium">
-            Bundle components
-          </h2>
-          <p className="mt-1 text-xs text-warm-500 dark:text-warm-400">
-            Select this section only for bundles. Stock is calculated from the
-            selected components.
-          </p>
-          <div className="mt-3 space-y-2">
-            {[0, 1, 2].map((index) => (
-              <div key={index} className="grid gap-2 sm:grid-cols-[1fr_100px]">
-                <select name="bundleComponentId" className={fieldClass}>
-                  <option value="">No component</option>
-                  {components.map((component) => (
-                    <option key={component.id} value={component.id}>
-                      {component.name}
-                    </option>
-                  ))}
-                </select>
-                <input
-                  name="bundleQuantity"
-                  type="number"
-                  min={1}
-                  defaultValue={1}
-                  className={fieldClass}
-                  aria-label="Component quantity"
-                />
-              </div>
-            ))}
+        <details className="border border-warm-200 p-4 dark:border-warm-800">
+          <summary className="cursor-pointer text-xs uppercase tracking-[0.1em] text-warm-600 dark:text-warm-300">
+            Additional details (optional)
+          </summary>
+          <div className="mt-4 space-y-4">
+            <label className="block text-xs uppercase tracking-[0.1em] text-warm-600 dark:text-warm-300">
+              Details
+              <textarea
+                name="details"
+                rows={3}
+                className="mt-1 w-full border border-warm-300 bg-transparent px-2 py-2 text-sm dark:border-warm-700"
+              />
+            </label>
+            <label className="block text-xs uppercase tracking-[0.1em] text-warm-600 dark:text-warm-300">
+              Materials
+              <input name="materials" className={fieldClass} />
+            </label>
           </div>
-        </div>
+        </details>
 
         <button
           type="submit"

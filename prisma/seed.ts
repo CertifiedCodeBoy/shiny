@@ -78,15 +78,16 @@ const categorySeed: {
     description: 'Des pièces choisies pour être portées chaque jour.',
     image:
       'https://images.unsplash.com/photo-1617038220319-276d3cfab638?auto=format&fit=crop&w=1200&q=80',
+    parentSlug: 'accessories',
     sortOrder: 0,
   },
   {
     slug: 'accessories',
     name: 'Accessoires',
-    description: 'Sacs, brosses à cheveux et touches finales.',
+    description: 'Bijoux, sacs et touches finales.',
     image:
       'https://images.pexels.com/photos/135620/pexels-photo-135620.jpeg?auto=compress&cs=tinysrgb&w=1200',
-    sortOrder: 1,
+    sortOrder: 0,
   },
   {
     slug: 'rings',
@@ -130,8 +131,8 @@ const categorySeed: {
     description: 'Ensembles coordonés et coffrets sélectionnés.',
     image:
       'https://images.pexels.com/photos/34529440/pexels-photo-34529440.jpeg?auto=compress&cs=tinysrgb&w=1200',
-    parentSlug: 'jewelry',
-    sortOrder: 4,
+    parentSlug: 'accessories',
+    sortOrder: 1,
   },
   {
     slug: 'bags',
@@ -140,7 +141,7 @@ const categorySeed: {
     image:
       'https://images.pexels.com/photos/135620/pexels-photo-135620.jpeg?auto=compress&cs=tinysrgb&w=1200',
     parentSlug: 'accessories',
-    sortOrder: 1,
+    sortOrder: 2,
   },
   {
     slug: 'hair-accessories',
@@ -149,7 +150,7 @@ const categorySeed: {
     image:
       'https://images.pexels.com/photos/8989582/pexels-photo-8989582.jpeg?auto=compress&cs=tinysrgb&w=1200',
     parentSlug: 'accessories',
-    sortOrder: 2,
+    sortOrder: 3,
   },
   {
     slug: 'hair-brushes',
@@ -158,7 +159,7 @@ const categorySeed: {
     image:
       'https://images.pexels.com/photos/8989582/pexels-photo-8989582.jpeg?auto=compress&cs=tinysrgb&w=1200',
     parentSlug: 'accessories',
-    sortOrder: 3,
+    sortOrder: 4,
   },
   {
     slug: 'other-accessories',
@@ -167,7 +168,7 @@ const categorySeed: {
     image:
       'https://images.pexels.com/photos/34529440/pexels-photo-34529440.jpeg?auto=compress&cs=tinysrgb&w=1200',
     parentSlug: 'accessories',
-    sortOrder: 4,
+    sortOrder: 5,
   },
   {
     slug: 'perfumes',
@@ -175,7 +176,7 @@ const categorySeed: {
     description: 'Des fragrances pour chaque humeur et chaque occasion.',
     image:
       'https://images.pexels.com/photos/31707005/pexels-photo-31707005/free-photo-of-elegant-perfume-bottle-spritzed-in-dark-setting.jpeg?auto=compress&cs=tinysrgb&w=1200',
-    sortOrder: 2,
+    sortOrder: 1,
   },
   {
     slug: 'womens-perfumes',
@@ -228,7 +229,7 @@ const categorySeed: {
     description: 'Soins, maquillage et essentiels de beauté.',
     image:
       'https://images.pexels.com/photos/3736398/pexels-photo-3736398.jpeg?auto=compress&cs=tinysrgb&w=1200',
-    sortOrder: 3,
+    sortOrder: 2,
   },
   {
     slug: 'skincare',
@@ -698,7 +699,12 @@ async function main() {
 
   const categoryIdBySlug = new Map<string, string>();
 
-  for (const category of categorySeed) {
+  const orderedCategories = [
+    ...categorySeed.filter((category) => !category.parentSlug),
+    ...categorySeed.filter((category) => category.parentSlug),
+  ];
+
+  for (const category of orderedCategories) {
     const parentId = category.parentSlug
       ? (categoryIdBySlug.get(category.parentSlug) ?? null)
       : null;
@@ -725,12 +731,23 @@ async function main() {
     categoryIdBySlug.set(category.slug, record.id);
   }
 
+  const jewelryCategories = new Set([
+    'Bagues',
+    'Colliers',
+    "Boucles d'oreilles",
+    'Bracelets',
+    'Coffrets bijoux',
+  ]);
+  const stockFor = (category: string) =>
+    jewelryCategories.has(category) ? 12 : 20;
+
   for (const product of productSeed) {
     const collectionId = collectionByCategory.get(product.category) ?? null;
     const categoryId =
       categoryIdBySlug.get(categorySlugByLegacyName[product.category] ?? '') ??
       null;
     const sku = `PRD-${product.slug.toUpperCase()}`;
+    const stock = stockFor(product.category);
 
     const record = await prisma.product.upsert({
       where: { slug: product.slug },
@@ -741,6 +758,7 @@ async function main() {
         materials: product.materials,
         category: product.category,
         priceDzd: product.priceDzd,
+        stock,
         status: 'active',
         productType: 'SIMPLE',
         sku,
@@ -755,6 +773,7 @@ async function main() {
         materials: product.materials,
         category: product.category,
         priceDzd: product.priceDzd,
+        stock,
         status: 'active',
         productType: 'SIMPLE',
         sku,
@@ -772,28 +791,6 @@ async function main() {
         sortOrder: index,
       })),
     });
-
-    for (const metal of product.metals) {
-      for (const size of product.sizes) {
-        const sku = `${product.slug}-${metal.toLowerCase()}-${size}`.replace(
-          /[^a-z0-9-]/gi,
-          '-',
-        );
-        const existing = await prisma.productVariant.findFirst({
-          where: { productId: record.id, metal, size },
-        });
-        if (existing) {
-          await prisma.productVariant.update({
-            where: { id: existing.id },
-            data: { stock: existing.stock < 5 ? 12 : existing.stock },
-          });
-        } else {
-          await prisma.productVariant.create({
-            data: { productId: record.id, metal, size, stock: 12, sku },
-          });
-        }
-      }
-    }
   }
 
   const bundleSeed = [
@@ -843,8 +840,9 @@ async function main() {
         materials: bundle.materials,
         category: bundle.category,
         priceDzd,
+        stock: 12,
         status: 'active',
-        productType: 'BUNDLE',
+        productType: 'SIMPLE',
         sku,
         categoryId: bundleCategoryId,
       },
@@ -856,8 +854,9 @@ async function main() {
         materials: bundle.materials,
         category: bundle.category,
         priceDzd,
+        stock: 12,
         status: 'active',
-        productType: 'BUNDLE',
+        productType: 'SIMPLE',
         sku,
         categoryId: bundleCategoryId,
       },
@@ -869,36 +868,6 @@ async function main() {
         productId: record.id,
         url,
         alt: `${bundle.name} image ${index + 1}`,
-        sortOrder: index,
-      })),
-    });
-
-    const variant = await prisma.productVariant.findFirst({
-      where: { productId: record.id, metal: 'Or', size: 'Taille unique' },
-    });
-    if (variant) {
-      await prisma.productVariant.update({
-        where: { id: variant.id },
-        data: { stock: 12, sku: `${sku}-GOLD-ONE-SIZE` },
-      });
-    } else {
-      await prisma.productVariant.create({
-        data: {
-          productId: record.id,
-          metal: 'Or',
-          size: 'Taille unique',
-          stock: 12,
-          sku: `${sku}-GOLD-ONE-SIZE`,
-        },
-      });
-    }
-
-    await prisma.bundleItem.deleteMany({ where: { bundleId: record.id } });
-    await prisma.bundleItem.createMany({
-      data: bundle.components.map((item, index) => ({
-        bundleId: record.id,
-        componentId: componentById.get(item.slug)!.id,
-        quantity: item.quantity,
         sortOrder: index,
       })),
     });

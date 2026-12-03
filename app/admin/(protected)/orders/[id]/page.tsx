@@ -107,7 +107,8 @@ export default async function AdminOrderDetailPage({
           {order.items.map((item) => (
             <li key={item.id} className="flex flex-wrap justify-between gap-2 py-2 text-sm">
               <span>
-                {item.productName} · {item.metal}
+                {item.productName}
+                {item.metal ? ` · ${item.metal}` : ''}
                 {item.size ? ` · ${item.size}` : ''} × {item.quantity}
               </span>
               <span>{formatPrice(item.lineTotalDzd)}</span>

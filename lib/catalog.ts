@@ -1,12 +1,9 @@
 import type {
-  BundleComponent,
   CategoryNode,
   Collection,
   CategorySummary,
   Product,
-  ProductType,
 } from '@/data/shiny/types';
-import { getBundleAvailability } from './bundles';
 import { prisma } from './prisma';
 
 type CategoryRelation = {
@@ -30,33 +27,13 @@ type DbProduct = {
   materials: string;
   category: string;
   priceDzd: number;
+  stock: number;
   status: string;
-  productType: string;
   sku: string | null;
   categoryId: string | null;
   categoryRef: CategoryRelation | null;
   collection: { slug: string } | null;
   images: { url: string; alt: string | null; sortOrder: number }[];
-  variants: {
-    id: string;
-    metal: string;
-    size: string;
-    stock: number;
-    sku: string | null;
-  }[];
-  bundleItems: {
-    id: string;
-    quantity: number;
-    component: {
-      id: string;
-      slug: string;
-      name: string;
-      priceDzd: number;
-      status: string;
-      images: { url: string }[];
-      variants: { id: string; stock: number }[];
-    };
-  }[];
 };
 
 const unique = <T>(values: T[]) => Array.from(new Set(values));
@@ -100,23 +77,7 @@ export const productInclude = {
   categoryRef: { select: categorySelect },
   collection: { select: { slug: true } },
   images: { orderBy: { sortOrder: 'asc' as const } },
-  variants: { orderBy: [{ metal: 'asc' as const }, { size: 'asc' as const }] },
-  bundleItems: {
-    orderBy: { sortOrder: 'asc' as const },
-    include: {
-      component: {
-        include: {
-          images: { orderBy: { sortOrder: 'asc' as const } },
-          variants: true,
-        },
-      },
-    },
-  },
 };
-
-function productTypeOf(value: string): ProductType {
-  return value === 'BUNDLE' || value === 'SET' ? value : 'SIMPLE';
-}
 
 function categoryPathOf(category: CategoryRelation | null) {
   const path: Pick<CategorySummary, 'id' | 'slug' | 'name'>[] = [];
@@ -133,47 +94,6 @@ export function toProduct(record: DbProduct): Product {
     .sort((a, b) => a.sortOrder - b.sortOrder)
     .map((image) => image.url);
 
-  const variants = record.variants.map((variant) => ({
-    id: variant.id,
-    metal: variant.metal,
-    size: variant.size,
-    stock: variant.stock,
-    sku: variant.sku,
-  }));
-
-  const productType = productTypeOf(record.productType);
-  const bundleItems: BundleComponent[] = record.bundleItems.map((item) => ({
-    id: item.id,
-    productId: item.component.id,
-    slug: item.component.slug,
-    name: item.component.name,
-    image: item.component.images[0]?.url ?? '/images/shiny/p1.jpg',
-    price: item.component.priceDzd,
-    quantity: item.quantity,
-  }));
-
-  const ownStock = variants.reduce(
-    (total, variant) => total + variant.stock,
-    0,
-  );
-  const stock =
-    productType === 'SIMPLE'
-      ? ownStock
-      : getBundleAvailability(
-          ownStock,
-          record.bundleItems.map((item) => ({
-            id: item.id,
-            quantity: item.quantity,
-            variants:
-              item.component.status === 'active'
-                ? item.component.variants.map((variant) => ({
-                    id: variant.id,
-                    stock: variant.stock,
-                  }))
-                : [],
-          })),
-        );
-
   return {
     id: record.id,
     slug: record.slug,
@@ -182,18 +102,13 @@ export function toProduct(record: DbProduct): Product {
     category: record.category,
     categoryId: record.categoryId,
     categoryPath: categoryPathOf(record.categoryRef),
-    productType,
     sku: record.sku,
     collectionSlug: record.collection?.slug ?? null,
     description: record.description,
     details: record.details,
     materials: record.materials,
     images: images.length > 0 ? images : ['/images/shiny/p1.jpg'],
-    metals: unique(variants.map((variant) => variant.metal)),
-    sizes: unique(variants.map((variant) => variant.size)),
-    variants,
-    stock,
-    bundleItems,
+    stock: Math.max(0, record.stock),
   };
 }
 

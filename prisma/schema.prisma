@@ -60,6 +60,7 @@ model Product {
   materials    String
   category     String
   priceDzd     Int
+  stock        Int              @default(0)
   status       String           @default("active")
   productType  String           @default("SIMPLE")
   sku          String?          @unique
@@ -134,6 +135,8 @@ model Order {
   subtotalDzd   Int
   deliveryDzd   Int
   totalDzd      Int
+  stockMode     String      @default("variant")
+  restockedAt   DateTime?
   items         OrderItem[]
   createdAt     DateTime    @default(now())
   updatedAt     DateTime    @updatedAt
@@ -173,6 +176,7 @@ model OrderItemAllocation {
 model InventoryMovement {
   id          String   @id @default(cuid())
   variantId   String?
+  productId   String?
   productName String
   type        String
   quantity    Int

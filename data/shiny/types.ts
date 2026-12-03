@@ -1,7 +1,5 @@
 export type Category = string;
 
-export type ProductType = 'SIMPLE' | 'BUNDLE' | 'SET';
-
 export type CategorySummary = {
   id: string;
   slug: string;
@@ -17,24 +15,6 @@ export type CategoryNode = CategorySummary & {
   children: CategoryNode[];
 };
 
-export type BundleComponent = {
-  id: string;
-  productId: string;
-  slug: string;
-  name: string;
-  image: string;
-  price: number;
-  quantity: number;
-};
-
-export type ProductVariant = {
-  id: string;
-  metal: string;
-  size: string;
-  stock: number;
-  sku?: string | null;
-};
-
 export type Product = {
   id: string;
   slug: string;
@@ -43,18 +23,13 @@ export type Product = {
   category: Category;
   categoryId?: string | null;
   categoryPath: Pick<CategorySummary, 'id' | 'slug' | 'name'>[];
-  productType: ProductType;
   sku?: string | null;
   collectionSlug?: string | null;
   description: string;
   details: string;
   materials: string;
   images: string[];
-  metals: string[];
-  sizes: string[];
-  variants: ProductVariant[];
   stock: number;
-  bundleItems: BundleComponent[];
 };
 
 export type Collection = {

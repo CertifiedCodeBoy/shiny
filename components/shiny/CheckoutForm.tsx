@@ -57,8 +57,6 @@ export function CheckoutForm() {
   const itemsPayload = JSON.stringify(
     lines.map((line) => ({
       productId: line.productId,
-      metal: line.metal,
-      size: line.size,
       quantity: line.quantity,
     })),
   );
@@ -226,26 +224,19 @@ export function CheckoutForm() {
           </p>
 
           <ul className="mt-5 divide-y divide-warm-200 dark:divide-warm-800">
-            {lines.map((line) => {
-              const showMetal = line.isJewelry ?? line.metal !== 'Standard';
-              const details = [showMetal ? line.metal : '', line.size]
-                .filter(Boolean)
-                .join(' · ');
-              return (
-                <li
-                  key={line.key}
-                  className="flex justify-between gap-4 py-3 text-sm"
-                >
-                  <span className="text-warm-600 dark:text-warm-300">
-                    {line.name} {details ? `· ${details}` : ''} ×{' '}
-                    {line.quantity}
-                  </span>
-                  <span className="shrink-0">
-                    {formatPrice(line.price * line.quantity, locale)}
-                  </span>
-                </li>
-              );
-            })}
+            {lines.map((line) => (
+              <li
+                key={line.key}
+                className="flex justify-between gap-4 py-3 text-sm"
+              >
+                <span className="text-warm-600 dark:text-warm-300">
+                  {line.name} × {line.quantity}
+                </span>
+                <span className="shrink-0">
+                  {formatPrice(line.price * line.quantity, locale)}
+                </span>
+              </li>
+            ))}
           </ul>
 
           <dl className="mt-5 space-y-2 border-t border-warm-200 pt-4 text-sm dark:border-warm-800">

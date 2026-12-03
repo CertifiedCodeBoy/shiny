@@ -15,35 +15,79 @@ function parseList(value: FormDataEntryValue | null, fallback: string[]) {
   return parsed.length > 0 ? Array.from(new Set(parsed)) : fallback;
 }
 
-function productTypeOf(value: FormDataEntryValue | null) {
-  const raw = String(value ?? 'SIMPLE').toUpperCase();
-  return raw === 'BUNDLE' || raw === 'SET' ? raw : 'SIMPLE';
+function slugify(value: string) {
+  return (
+    value
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '') || 'product'
+  );
 }
 
-function parseBundleItems(formData: FormData) {
-  const ids = formData.getAll('bundleComponentId');
-  const quantities = formData.getAll('bundleQuantity');
-  const result: { componentId: string; quantity: number; sortOrder: number }[] =
-    [];
-  const seen = new Set<string>();
+async function uniqueProductSlug(base: string, excludeId?: string) {
+  let candidate = base;
+  let index = 1;
+  while (
+    await prisma.product.findFirst({
+      where: { slug: candidate, ...(excludeId ? { id: { not: excludeId } } : {}) },
+      select: { id: true },
+    })
+  ) {
+    index += 1;
+    candidate = `${base}-${index}`;
+  }
+  return candidate;
+}
 
-  ids.forEach((entry, index) => {
-    const componentId = String(entry ?? '').trim();
-    if (!componentId || seen.has(componentId)) {
-      return;
-    }
-    const quantity = Math.max(1, Math.round(Number(quantities[index] ?? 1)));
-    if (!Number.isFinite(quantity)) {
-      return;
-    }
-    seen.add(componentId);
-    result.push({ componentId, quantity, sortOrder: result.length });
-  });
+async function uniqueSku(base: string, excludeId?: string) {
+  let candidate = base;
+  let index = 1;
+  while (
+    await prisma.product.findFirst({
+      where: { sku: candidate, ...(excludeId ? { id: { not: excludeId } } : {}) },
+      select: { id: true },
+    })
+  ) {
+    index += 1;
+    candidate = `${base}-${index}`;
+  }
+  return candidate;
+}
 
-  return result;
+async function uniqueCategorySlug(base: string) {
+  let candidate = base;
+  let index = 1;
+  while (
+    await prisma.category.findUnique({
+      where: { slug: candidate },
+      select: { id: true },
+    })
+  ) {
+    index += 1;
+    candidate = `${base}-${index}`;
+  }
+  return candidate;
 }
 
 async function resolveCategory(formData: FormData) {
+  const newCategoryName = String(formData.get('newCategoryName') ?? '').trim();
+
+  if (newCategoryName) {
+    const parentId =
+      String(formData.get('newCategoryParentId') ?? '').trim() || null;
+    const category = await prisma.category.create({
+      data: {
+        name: newCategoryName,
+        slug: await uniqueCategorySlug(slugify(newCategoryName)),
+        parentId,
+        active: true,
+      },
+    });
+    return { category: category.name, categoryId: category.id };
+  }
+
   const categoryId = String(formData.get('categoryId') ?? '') || null;
   const fallback = String(formData.get('category') ?? '').trim();
   if (!categoryId) {
@@ -68,32 +112,28 @@ export async function createProductAction(formData: FormData) {
   await requireAdmin();
 
   const name = String(formData.get('name') ?? '').trim();
-  const slug = String(formData.get('slug') ?? '').trim();
-  const { category, categoryId } = await resolveCategory(formData);
+  const requestedSlug = String(formData.get('slug') ?? '').trim();
   const priceDzd = Number(formData.get('priceDzd'));
+  const stock = Math.max(0, Math.round(Number(formData.get('stock') ?? 0)));
   const status = String(formData.get('status') ?? 'active');
-  const productType = productTypeOf(formData.get('productType'));
-  const sku =
-    String(formData.get('sku') ?? '').trim() || `PRD-${slug.toUpperCase()}`;
   const description = String(formData.get('description') ?? '').trim();
   const details = String(formData.get('details') ?? '').trim();
   const materials = String(formData.get('materials') ?? '').trim();
   const collectionId = String(formData.get('collectionId') ?? '') || null;
-  const stock = Math.max(0, Math.round(Number(formData.get('stock') ?? 10)));
-  const metals = parseList(formData.get('metals'), ['Gold']);
-  const sizes = parseList(formData.get('sizes'), ['One size']);
   const imageUrls = parseList(formData.get('images'), []);
-  const bundleItems = parseBundleItems(formData);
+  const requestedSku = String(formData.get('sku') ?? '').trim();
 
-  if (
-    !name ||
-    !slug ||
-    !category ||
-    !Number.isFinite(priceDzd) ||
-    (productType !== 'SIMPLE' && bundleItems.length === 0)
-  ) {
+  if (!name || !Number.isFinite(priceDzd) || !Number.isFinite(stock)) {
     redirect('/admin/products/new?error=invalid');
   }
+
+  const { category, categoryId } = await resolveCategory(formData);
+  const slug = await uniqueProductSlug(
+    slugify(requestedSlug || name),
+  );
+  const sku = await uniqueSku(
+    requestedSku || `PRD-${slug.toUpperCase()}`,
+  );
 
   let product;
   try {
@@ -104,8 +144,8 @@ export async function createProductAction(formData: FormData) {
         category,
         categoryId,
         priceDzd: Math.max(0, Math.round(priceDzd)),
+        stock,
         status: status === 'draft' ? 'draft' : 'active',
-        productType,
         sku,
         description,
         details,
@@ -118,28 +158,6 @@ export async function createProductAction(formData: FormData) {
             sortOrder: index,
           })),
         },
-        variants: {
-          create: metals.flatMap((metal) =>
-            sizes.map((size) => ({
-              metal,
-              size,
-              stock,
-              sku: `${slug}-${metal}-${size}`
-                .toLowerCase()
-                .replace(/[^a-z0-9]+/g, '-'),
-            })),
-          ),
-        },
-        bundleItems:
-          productType === 'SIMPLE'
-            ? undefined
-            : {
-                create: bundleItems.map((item) => ({
-                  componentId: item.componentId,
-                  quantity: item.quantity,
-                  sortOrder: item.sortOrder,
-                })),
-              },
       },
     });
   } catch {
@@ -156,30 +174,45 @@ export async function updateProductAction(formData: FormData) {
 
   const id = String(formData.get('id') ?? '');
   const name = String(formData.get('name') ?? '').trim();
-  const slug = String(formData.get('slug') ?? '').trim();
-  const { category, categoryId } = await resolveCategory(formData);
+  const requestedSlug = String(formData.get('slug') ?? '').trim();
   const priceDzd = Number(formData.get('priceDzd'));
+  const nextStock = Math.max(
+    0,
+    Math.round(Number(formData.get('stock') ?? 0)),
+  );
   const status = String(formData.get('status') ?? 'active');
-  const productType = productTypeOf(formData.get('productType'));
-  const sku =
-    String(formData.get('sku') ?? '').trim() || `PRD-${slug.toUpperCase()}`;
   const description = String(formData.get('description') ?? '').trim();
   const details = String(formData.get('details') ?? '').trim();
   const materials = String(formData.get('materials') ?? '').trim();
   const collectionId = String(formData.get('collectionId') ?? '') || null;
   const imageText = String(formData.get('images') ?? '');
-  const bundleItems = parseBundleItems(formData);
+  const requestedSku = String(formData.get('sku') ?? '').trim();
 
   if (
     !id ||
     !name ||
-    !slug ||
-    !category ||
     !Number.isFinite(priceDzd) ||
-    (productType !== 'SIMPLE' && bundleItems.length === 0)
+    !Number.isFinite(nextStock)
   ) {
     redirect(`/admin/products/${id}?error=invalid`);
   }
+
+  const existing = await prisma.product.findUnique({ where: { id } });
+  if (!existing) {
+    redirect('/admin/products?error=missing');
+  }
+
+  const { category, categoryId } = await resolveCategory(formData);
+  const slug = await uniqueProductSlug(
+    slugify(requestedSlug || name),
+    id,
+  );
+  const sku = await uniqueSku(
+    requestedSku || `PRD-${slug.toUpperCase()}`,
+    id,
+  );
+
+  const stockDelta = nextStock - existing.stock;
 
   await prisma.product.update({
     where: { id },
@@ -189,8 +222,8 @@ export async function updateProductAction(formData: FormData) {
       category,
       categoryId,
       priceDzd: Math.max(0, Math.round(priceDzd)),
+      stock: nextStock,
       status: status === 'draft' ? 'draft' : 'active',
-      productType,
       sku,
       description,
       details,
@@ -198,6 +231,18 @@ export async function updateProductAction(formData: FormData) {
       collectionId,
     },
   });
+
+  if (stockDelta !== 0) {
+    await prisma.inventoryMovement.create({
+      data: {
+        productId: id,
+        productName: name,
+        type: 'adjustment',
+        quantity: stockDelta,
+        note: 'Admin stock adjustment',
+      },
+    });
+  }
 
   const urls = imageText
     .split('\n')
@@ -216,53 +261,9 @@ export async function updateProductAction(formData: FormData) {
     });
   }
 
-  await prisma.bundleItem.deleteMany({ where: { bundleId: id } });
-  if (productType !== 'SIMPLE') {
-    const items = bundleItems.filter((item) => item.componentId !== id);
-    if (items.length > 0) {
-      await prisma.bundleItem.createMany({
-        data: items.map((item) => ({
-          bundleId: id,
-          componentId: item.componentId,
-          quantity: item.quantity,
-          sortOrder: item.sortOrder,
-        })),
-      });
-    }
-  }
-
-  const variants = await prisma.productVariant.findMany({
-    where: { productId: id },
-  });
-
-  for (const variant of variants) {
-    const raw = formData.get(`stock-${variant.id}`);
-    if (raw === null) {
-      continue;
-    }
-    const nextStock = Math.max(0, Math.round(Number(raw)));
-    if (nextStock === variant.stock) {
-      continue;
-    }
-    await prisma.$transaction([
-      prisma.productVariant.update({
-        where: { id: variant.id },
-        data: { stock: nextStock },
-      }),
-      prisma.inventoryMovement.create({
-        data: {
-          variantId: variant.id,
-          productName: name,
-          type: 'adjustment',
-          quantity: nextStock - variant.stock,
-          note: 'Admin stock adjustment',
-        },
-      }),
-    ]);
-  }
-
   revalidatePath('/store');
   revalidatePath('/admin/products');
+  revalidatePath(`/admin/products/${id}`);
   redirect(`/admin/products/${id}?saved=1`);
 }
 
@@ -407,56 +408,84 @@ export async function updateOrderStatusAction(formData: FormData) {
     redirect('/admin/orders?error=missing');
   }
 
-  if (status === 'cancelled' && order.status !== 'cancelled') {
+  if (
+    status === 'cancelled' &&
+    order.status !== 'cancelled' &&
+    !order.restockedAt
+  ) {
     await prisma.$transaction(async (tx) => {
-      for (const item of order.items) {
-        if (item.allocations.length > 0) {
-          for (const allocation of item.allocations) {
+      if (order.stockMode === 'product') {
+        for (const item of order.items) {
+          if (!item.productId) {
+            continue;
+          }
+          await tx.product.update({
+            where: { id: item.productId },
+            data: { stock: { increment: item.quantity } },
+          });
+          await tx.inventoryMovement.create({
+            data: {
+              productId: item.productId,
+              productName: item.productName,
+              type: 'cancellation',
+              quantity: item.quantity,
+              note: `Order ${order.reference} cancelled`,
+            },
+          });
+        }
+      } else {
+        for (const item of order.items) {
+          if (item.allocations.length > 0) {
+            for (const allocation of item.allocations) {
+              await tx.productVariant.update({
+                where: { id: allocation.variantId },
+                data: { stock: { increment: allocation.quantity } },
+              });
+              await tx.inventoryMovement.create({
+                data: {
+                  variantId: allocation.variantId,
+                  productName: item.productName,
+                  type: 'cancellation',
+                  quantity: allocation.quantity,
+                  note: `Order ${order.reference} cancelled`,
+                },
+              });
+            }
+            continue;
+          }
+
+          if (!item.productId) {
+            continue;
+          }
+          const variant = await tx.productVariant.findFirst({
+            where: {
+              productId: item.productId,
+              metal: item.metal,
+              size: item.size,
+            },
+          });
+          if (variant) {
             await tx.productVariant.update({
-              where: { id: allocation.variantId },
-              data: { stock: { increment: allocation.quantity } },
+              where: { id: variant.id },
+              data: { stock: { increment: item.quantity } },
             });
             await tx.inventoryMovement.create({
               data: {
-                variantId: allocation.variantId,
+                variantId: variant.id,
                 productName: item.productName,
                 type: 'cancellation',
-                quantity: allocation.quantity,
+                quantity: item.quantity,
                 note: `Order ${order.reference} cancelled`,
               },
             });
           }
-          continue;
         }
-
-        if (!item.productId) {
-          continue;
-        }
-        const variant = await tx.productVariant.findFirst({
-          where: {
-            productId: item.productId,
-            metal: item.metal,
-            size: item.size,
-          },
-        });
-        if (!variant) {
-          continue;
-        }
-        await tx.productVariant.update({
-          where: { id: variant.id },
-          data: { stock: { increment: item.quantity } },
-        });
-        await tx.inventoryMovement.create({
-          data: {
-            variantId: variant.id,
-            productName: item.productName,
-            type: 'cancellation',
-            quantity: item.quantity,
-            note: `Order ${order.reference} cancelled`,
-          },
-        });
       }
-      await tx.order.update({ where: { id }, data: { status } });
+
+      await tx.order.update({
+        where: { id },
+        data: { status, restockedAt: new Date() },
+      });
     });
   } else {
     await prisma.order.update({ where: { id }, data: { status } });
