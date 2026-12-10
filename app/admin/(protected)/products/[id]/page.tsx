@@ -3,7 +3,9 @@ import { notFound } from 'next/navigation';
 import { prisma } from '@/lib/prisma';
 import { updateProductAction } from '@/app/admin/actions';
 import { ProductCategoryFields } from '@/components/admin/ProductCategoryFields';
+import { ProductImageUploader } from '@/components/admin/ProductImageUploader';
 import { CopyBuyLink } from '@/components/admin/CopyBuyLink';
+import { getMediaUploadMode } from '@/lib/media/storage';
 
 const fieldClass =
   'mt-1 h-10 w-full border border-warm-300 bg-transparent px-2 text-sm dark:border-warm-700';
@@ -26,9 +28,10 @@ export default async function AdminProductEditPage({
     prisma.collection.findMany({ orderBy: { sortOrder: 'asc' } }),
     prisma.category.findMany({
       orderBy: [{ sortOrder: 'asc' }, { name: 'asc' }],
-      select: { id: true, name: true, parentId: true },
+      select: { id: true, name: true, slug: true, parentId: true },
     }),
   ]);
+  const uploadEnabled = getMediaUploadMode() !== 'disabled';
 
   if (!product) {
     notFound();
@@ -110,21 +113,6 @@ export default async function AdminProductEditPage({
             />
           </label>
           <label className="block text-xs uppercase tracking-[0.1em] text-warm-600 dark:text-warm-300">
-            Collection (optional)
-            <select
-              name="collectionId"
-              defaultValue={product.collectionId ?? ''}
-              className={fieldClass}
-            >
-              <option value="">No collection</option>
-              {collections.map((collection) => (
-                <option key={collection.id} value={collection.id}>
-                  {collection.name}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="block text-xs uppercase tracking-[0.1em] text-warm-600 dark:text-warm-300">
             Status
             <select
               name="status"
@@ -139,7 +127,9 @@ export default async function AdminProductEditPage({
 
         <ProductCategoryFields
           categories={categories}
+          collections={collections}
           initialCategoryId={product.categoryId}
+          initialCollectionId={product.collectionId}
         />
 
         <label className="block text-xs uppercase tracking-[0.1em] text-warm-600 dark:text-warm-300">
@@ -152,15 +142,14 @@ export default async function AdminProductEditPage({
           />
         </label>
 
-        <label className="block text-xs uppercase tracking-[0.1em] text-warm-600 dark:text-warm-300">
-          Image URLs (one per line)
-          <textarea
-            name="images"
-            defaultValue={product.images.map((image) => image.url).join('\n')}
-            rows={4}
-            className="mt-1 w-full border border-warm-300 bg-transparent px-2 py-2 text-sm dark:border-warm-700"
-          />
-        </label>
+        <ProductImageUploader
+          initialImages={product.images.map((image) => ({
+            id: image.id,
+            url: image.url,
+            alt: image.alt,
+          }))}
+          uploadEnabled={uploadEnabled}
+        />
 
         <details className="border border-warm-200 p-4 dark:border-warm-800">
           <summary className="cursor-pointer text-xs uppercase tracking-[0.1em] text-warm-600 dark:text-warm-300">

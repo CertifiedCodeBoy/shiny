@@ -1,11 +1,18 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import { isJewelryCategoryPath } from '@/lib/categories';
 
 type CategoryOption = {
   id: string;
   name: string;
+  slug: string;
   parentId: string | null;
+};
+
+type CollectionOption = {
+  id: string;
+  name: string;
 };
 
 const fieldClass =
@@ -13,10 +20,14 @@ const fieldClass =
 
 export function ProductCategoryFields({
   categories,
+  collections,
   initialCategoryId,
+  initialCollectionId,
 }: {
   categories: CategoryOption[];
+  collections: CollectionOption[];
   initialCategoryId?: string | null;
+  initialCollectionId?: string | null;
 }) {
   const initial = categories.find(
     (category) => category.id === initialCategoryId,
@@ -33,6 +44,7 @@ export function ProductCategoryFields({
     [categories, rootId],
   );
   const categoryId = subId || rootId;
+  const showCollection = isJewelryCategoryPath(categoryId, categories);
 
   return (
     <div className="space-y-4 border border-warm-200 bg-warm-50 p-4 dark:border-warm-800 dark:bg-warm-900">
@@ -76,31 +88,31 @@ export function ProductCategoryFields({
         </label>
       </div>
 
-      <div className="grid gap-4 border-t border-warm-200 pt-4 dark:border-warm-800 sm:grid-cols-2">
+      {showCollection ? (
         <label className="block text-xs uppercase tracking-[0.1em] text-warm-600 dark:text-warm-300">
-          Or create a new category
-          <input
-            name="newCategoryName"
-            placeholder="e.g. New arrivals"
+          Collection (optional)
+          <select
+            name="collectionId"
+            defaultValue={initialCollectionId ?? ''}
             className={fieldClass}
-          />
-        </label>
-        <label className="block text-xs uppercase tracking-[0.1em] text-warm-600 dark:text-warm-300">
-          Place new category under
-          <select name="newCategoryParentId" className={fieldClass}>
-            <option value="">Root category</option>
-            {categories.map((category) => (
-              <option key={category.id} value={category.id}>
-                {category.name}
+          >
+            <option value="">No collection</option>
+            {collections.map((collection) => (
+              <option key={collection.id} value={collection.id}>
+                {collection.name}
               </option>
             ))}
           </select>
         </label>
-      </div>
+      ) : (
+        <input type="hidden" name="collectionId" value="" />
+      )}
+
       <p className="text-xs text-warm-500 dark:text-warm-400">
         Products with no category are placed in Autres. If you choose a
         top-level category without a subcategory, the product is placed in that
-        category's Autres subcategory.
+        category's Autres subcategory. Collections are available only for
+        jewellery categories.
       </p>
     </div>
   );

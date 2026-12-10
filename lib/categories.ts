@@ -1,3 +1,4 @@
+export const JEWELRY_CATEGORY_SLUG = 'jewelry';
 export const OTHERS_CATEGORY_SLUG = 'others';
 export const OTHERS_CATEGORY_NAME = 'Autres';
 
@@ -25,4 +26,27 @@ export function categoryNavLabel(
   return isOthersChildSlug(slug) && parentName
     ? `${parentName} — ${name}`
     : name;
+}
+
+
+export function isJewelryCategoryPath(
+  categoryId: string | null | undefined,
+  categories: { id: string; slug: string; parentId: string | null }[],
+) {
+  if (!categoryId) {
+    return false;
+  }
+  const byId = new Map(categories.map((category) => [category.id, category]));
+  const visited = new Set<string>();
+  let current = byId.get(categoryId);
+
+  while (current && !visited.has(current.id)) {
+    if (current.slug === JEWELRY_CATEGORY_SLUG) {
+      return true;
+    }
+    visited.add(current.id);
+    current = current.parentId ? byId.get(current.parentId) : undefined;
+  }
+
+  return false;
 }

@@ -1,6 +1,8 @@
 import Link from 'next/link';
 import { createProductAction } from '@/app/admin/actions';
 import { ProductCategoryFields } from '@/components/admin/ProductCategoryFields';
+import { ProductImageUploader } from '@/components/admin/ProductImageUploader';
+import { getMediaUploadMode } from '@/lib/media/storage';
 import { prisma } from '@/lib/prisma';
 
 const fieldClass =
@@ -16,9 +18,10 @@ export default async function AdminProductCreatePage({
     prisma.collection.findMany({ orderBy: { sortOrder: 'asc' } }),
     prisma.category.findMany({
       orderBy: [{ sortOrder: 'asc' }, { name: 'asc' }],
-      select: { id: true, name: true, parentId: true },
+      select: { id: true, name: true, slug: true, parentId: true },
     }),
   ]);
+  const uploadEnabled = getMediaUploadMode() !== 'disabled';
 
   return (
     <div className="max-w-4xl">
@@ -81,17 +84,6 @@ export default async function AdminProductCreatePage({
             />
           </label>
           <label className="block text-xs uppercase tracking-[0.1em] text-warm-600 dark:text-warm-300">
-            Collection (optional)
-            <select name="collectionId" className={fieldClass}>
-              <option value="">No collection</option>
-              {collections.map((collection) => (
-                <option key={collection.id} value={collection.id}>
-                  {collection.name}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="block text-xs uppercase tracking-[0.1em] text-warm-600 dark:text-warm-300">
             Status
             <select name="status" defaultValue="active" className={fieldClass}>
               <option value="active">Published</option>
@@ -100,7 +92,10 @@ export default async function AdminProductCreatePage({
           </label>
         </div>
 
-        <ProductCategoryFields categories={categories} />
+        <ProductCategoryFields
+          categories={categories}
+          collections={collections}
+        />
 
         <label className="block text-xs uppercase tracking-[0.1em] text-warm-600 dark:text-warm-300">
           Description (optional)
@@ -111,15 +106,10 @@ export default async function AdminProductCreatePage({
           />
         </label>
 
-        <label className="block text-xs uppercase tracking-[0.1em] text-warm-600 dark:text-warm-300">
-          Image URLs (one per line, optional)
-          <textarea
-            name="images"
-            rows={4}
-            placeholder="https://example.com/image.jpg"
-            className="mt-1 w-full border border-warm-300 bg-transparent px-2 py-2 text-sm dark:border-warm-700"
-          />
-        </label>
+        <ProductImageUploader
+          initialImages={[]}
+          uploadEnabled={uploadEnabled}
+        />
 
         <details className="border border-warm-200 p-4 dark:border-warm-800">
           <summary className="cursor-pointer text-xs uppercase tracking-[0.1em] text-warm-600 dark:text-warm-300">
