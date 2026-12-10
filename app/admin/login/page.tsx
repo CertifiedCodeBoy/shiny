@@ -20,7 +20,7 @@ const fieldClass =
   'mt-2 h-11 w-full border border-warm-300 bg-transparent px-3 text-sm text-warm-900 focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500 dark:border-warm-700 dark:text-warm-100';
 
 export default function AdminLoginPage() {
-  const { dict } = useI18n();
+  const { dict, dir } = useI18n();
   const t = dict.admin.login;
   const [state, formAction, pending] = useActionState(
     loginAction,
@@ -32,11 +32,14 @@ export default function AdminLoginPage() {
   );
 
   return (
-    <div className="flex min-h-screen w-full items-center justify-center bg-warm-50 px-4 dark:bg-warm-950">
+    <div
+      dir={dir}
+      className="relative flex min-h-screen w-full items-center justify-center bg-warm-50 px-4 dark:bg-warm-950"
+    >
+      <div className="absolute end-4 top-4">
+        <LanguageSwitcher mode="cookie" />
+      </div>
       <div className="w-full max-w-md border border-warm-200 bg-white p-8 dark:border-warm-800 dark:bg-warm-900">
-        <div className="flex justify-end">
-          <LanguageSwitcher mode="cookie" />
-        </div>
         <div className="text-center">
           <BrandWordmark className="text-4xl" />
           <h1 className="mt-4 font-display text-2xl font-medium">{t.title}</h1>

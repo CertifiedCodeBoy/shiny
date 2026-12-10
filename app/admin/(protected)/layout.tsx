@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { requireAdmin } from '@/lib/auth';
+import { getDirection } from '@/lib/i18n/config';
 import { getRequestI18n } from '@/lib/i18n/server';
 import { logoutAction } from '../actions';
 import { BrandWordmark } from '@/components/shiny/BrandWordmark';
@@ -13,7 +14,8 @@ export default async function AdminLayout({
   children: React.ReactNode;
 }) {
   const session = await requireAdmin();
-  const { dict } = await getRequestI18n();
+  const { locale, dict } = await getRequestI18n();
+  const dir = getDirection(locale);
   const t = dict.admin;
 
   const nav = [
@@ -26,7 +28,10 @@ export default async function AdminLayout({
   ];
 
   return (
-    <div className="min-h-screen w-full bg-warm-100 text-warm-900 dark:bg-warm-950 dark:text-warm-100">
+    <div
+      dir={dir}
+      className="min-h-screen w-full bg-warm-100 text-warm-900 dark:bg-warm-950 dark:text-warm-100"
+    >
       <header className="border-b border-warm-200 bg-warm-50 dark:border-warm-800 dark:bg-warm-900">
         <div className="mx-auto flex w-full max-w-[1400px] flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-6 lg:px-8">
           <div className="flex items-center gap-4">
@@ -39,7 +44,6 @@ export default async function AdminLayout({
           </div>
           <div className="flex items-center gap-4 text-xs text-warm-500 dark:text-warm-400">
             <span>{session.email}</span>
-            <LanguageSwitcher mode="cookie" />
             <Link href="/store" className="underline underline-offset-4">
               {t.nav.viewStore}
             </Link>
@@ -63,6 +67,9 @@ export default async function AdminLayout({
               {item.label}
             </Link>
           ))}
+          <div className="ms-auto">
+            <LanguageSwitcher mode="cookie" />
+          </div>
         </nav>
       </header>
       <main className="mx-auto w-full max-w-[1400px] px-4 py-8 sm:px-6 lg:px-8">
