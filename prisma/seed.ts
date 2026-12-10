@@ -898,7 +898,7 @@ async function main() {
     });
   }
 
-  const adminEmail = process.env.ADMIN_EMAIL ?? 'admin@shiny.dz';
+  const adminEmail = process.env.ADMIN_EMAIL ?? 'shiny-admin';
   const adminPassword = process.env.ADMIN_PASSWORD;
 
   if (adminPassword) {

@@ -51,11 +51,11 @@ export default function AdminLoginPage() {
           ) : null}
 
           <label className="block text-xs uppercase tracking-[0.12em] text-warm-600 dark:text-warm-300">
-            Email
+            Username
             <input
               key={state.email ?? 'email'}
               required
-              type="email"
+              type="text"
               name="email"
               autoComplete="username"
               defaultValue={state.email ?? ''}

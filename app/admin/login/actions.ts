@@ -7,7 +7,7 @@ import { prisma } from '@/lib/prisma';
 import { createAdminSession } from '@/lib/auth';
 
 const loginSchema = z.object({
-  email: z.string().trim().email('Enter a valid email address.'),
+  email: z.string().trim().min(1, 'Enter your username.'),
   password: z.string().min(1, 'Enter your password.'),
 });
 
