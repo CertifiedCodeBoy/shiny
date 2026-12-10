@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import { isJewelryCategoryPath } from '@/lib/categories';
+import { useI18n } from '@/components/shiny/I18nProvider';
 
 type CategoryOption = {
   id: string;
@@ -29,6 +30,9 @@ export function ProductCategoryFields({
   initialCategoryId?: string | null;
   initialCollectionId?: string | null;
 }) {
+  const { dict } = useI18n();
+  const t = dict.admin.productCategory;
+  const c = dict.admin.common;
   const initial = categories.find(
     (category) => category.id === initialCategoryId,
   );
@@ -52,7 +56,7 @@ export function ProductCategoryFields({
 
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="block text-xs uppercase tracking-[0.1em] text-warm-600 dark:text-warm-300">
-          Category (optional)
+          {t.categoryOptional}
           <select
             value={rootId}
             onChange={(event) => {
@@ -61,7 +65,7 @@ export function ProductCategoryFields({
             }}
             className={fieldClass}
           >
-            <option value="">No category</option>
+            <option value="">{c.noCategory}</option>
             {roots.map((category) => (
               <option key={category.id} value={category.id}>
                 {category.name}
@@ -71,14 +75,14 @@ export function ProductCategoryFields({
         </label>
 
         <label className="block text-xs uppercase tracking-[0.1em] text-warm-600 dark:text-warm-300">
-          Subcategory (optional)
+          {t.subcategoryOptional}
           <select
             value={subId}
             onChange={(event) => setSubId(event.target.value)}
             disabled={!rootId || subcategories.length === 0}
             className={`${fieldClass} disabled:opacity-50`}
           >
-            <option value="">No subcategory</option>
+            <option value="">{c.noSubcategory}</option>
             {subcategories.map((category) => (
               <option key={category.id} value={category.id}>
                 {category.name}
@@ -90,13 +94,13 @@ export function ProductCategoryFields({
 
       {showCollection ? (
         <label className="block text-xs uppercase tracking-[0.1em] text-warm-600 dark:text-warm-300">
-          Collection (optional)
+          {t.collectionOptional}
           <select
             name="collectionId"
             defaultValue={initialCollectionId ?? ''}
             className={fieldClass}
           >
-            <option value="">No collection</option>
+            <option value="">{c.noCollection}</option>
             {collections.map((collection) => (
               <option key={collection.id} value={collection.id}>
                 {collection.name}
@@ -108,12 +112,7 @@ export function ProductCategoryFields({
         <input type="hidden" name="collectionId" value="" />
       )}
 
-      <p className="text-xs text-warm-500 dark:text-warm-400">
-        Products with no category are placed in Autres. If you choose a
-        top-level category without a subcategory, the product is placed in that
-        category's Autres subcategory. Collections are available only for
-        jewellery categories.
-      </p>
+      <p className="text-xs text-warm-500 dark:text-warm-400">{t.help}</p>
     </div>
   );
 }

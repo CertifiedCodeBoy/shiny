@@ -6,6 +6,7 @@ import { ProductCategoryFields } from '@/components/admin/ProductCategoryFields'
 import { ProductImageUploader } from '@/components/admin/ProductImageUploader';
 import { CopyBuyLink } from '@/components/admin/CopyBuyLink';
 import { getMediaUploadMode } from '@/lib/media/storage';
+import { getRequestI18n } from '@/lib/i18n/server';
 
 const fieldClass =
   'mt-1 h-10 w-full border border-warm-300 bg-transparent px-2 text-sm dark:border-warm-700';
@@ -19,6 +20,9 @@ export default async function AdminProductEditPage({
 }) {
   const { id } = await params;
   const query = await searchParams;
+  const { dict } = await getRequestI18n();
+  const t = dict.admin.productForm;
+  const c = dict.admin.common;
 
   const [product, collections, categories] = await Promise.all([
     prisma.product.findUnique({
@@ -43,7 +47,7 @@ export default async function AdminProductEditPage({
         href="/admin/products"
         className="text-xs uppercase tracking-[0.1em] text-warm-500 underline underline-offset-4 dark:text-warm-400"
       >
-        ← Products
+        ← {t.back}
       </Link>
       <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
         <h1 className="font-display text-3xl font-medium">{product.name}</h1>
@@ -52,12 +56,12 @@ export default async function AdminProductEditPage({
 
       {query.saved ? (
         <p className="mt-4 border border-primary-300 bg-primary-50 px-4 py-3 text-sm text-primary-900 dark:border-primary-700 dark:bg-primary-950/50 dark:text-primary-100">
-          Product saved.
+          {t.saved}
         </p>
       ) : null}
       {query.error ? (
         <p className="mt-4 border border-primary-300 bg-primary-50 px-4 py-3 text-sm text-primary-900 dark:border-primary-700 dark:bg-primary-950/50 dark:text-primary-100">
-          Could not save. Check the required fields.
+          {t.editError}
         </p>
       ) : null}
 
@@ -66,7 +70,7 @@ export default async function AdminProductEditPage({
 
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="block text-xs uppercase tracking-[0.1em] text-warm-600 dark:text-warm-300">
-            Product name
+            {t.name}
             <input
               name="name"
               defaultValue={product.name}
@@ -75,7 +79,7 @@ export default async function AdminProductEditPage({
             />
           </label>
           <label className="block text-xs uppercase tracking-[0.1em] text-warm-600 dark:text-warm-300">
-            Slug
+            {c.slug}
             <input
               name="slug"
               defaultValue={product.slug}
@@ -83,7 +87,7 @@ export default async function AdminProductEditPage({
             />
           </label>
           <label className="block text-xs uppercase tracking-[0.1em] text-warm-600 dark:text-warm-300">
-            Price (DA)
+            {t.price}
             <input
               name="priceDzd"
               type="number"
@@ -94,7 +98,7 @@ export default async function AdminProductEditPage({
             />
           </label>
           <label className="block text-xs uppercase tracking-[0.1em] text-warm-600 dark:text-warm-300">
-            Stock quantity
+            {t.stockQuantity}
             <input
               name="stock"
               type="number"
@@ -105,7 +109,7 @@ export default async function AdminProductEditPage({
             />
           </label>
           <label className="block text-xs uppercase tracking-[0.1em] text-warm-600 dark:text-warm-300">
-            SKU
+            {t.sku}
             <input
               name="sku"
               defaultValue={product.sku ?? ''}
@@ -113,14 +117,14 @@ export default async function AdminProductEditPage({
             />
           </label>
           <label className="block text-xs uppercase tracking-[0.1em] text-warm-600 dark:text-warm-300">
-            Status
+            {t.status}
             <select
               name="status"
               defaultValue={product.status}
               className={fieldClass}
             >
-              <option value="active">Published</option>
-              <option value="draft">Draft</option>
+              <option value="active">{c.published}</option>
+              <option value="draft">{c.draft}</option>
             </select>
           </label>
         </div>
@@ -133,7 +137,7 @@ export default async function AdminProductEditPage({
         />
 
         <label className="block text-xs uppercase tracking-[0.1em] text-warm-600 dark:text-warm-300">
-          Description (optional)
+          {t.descriptionOptional}
           <textarea
             name="description"
             defaultValue={product.description}
@@ -153,11 +157,11 @@ export default async function AdminProductEditPage({
 
         <details className="border border-warm-200 p-4 dark:border-warm-800">
           <summary className="cursor-pointer text-xs uppercase tracking-[0.1em] text-warm-600 dark:text-warm-300">
-            Additional details (optional)
+            {t.additionalDetails}
           </summary>
           <div className="mt-4 space-y-4">
             <label className="block text-xs uppercase tracking-[0.1em] text-warm-600 dark:text-warm-300">
-              Details
+              {t.details}
               <textarea
                 name="details"
                 defaultValue={product.details}
@@ -166,7 +170,7 @@ export default async function AdminProductEditPage({
               />
             </label>
             <label className="block text-xs uppercase tracking-[0.1em] text-warm-600 dark:text-warm-300">
-              Materials
+              {t.materials}
               <input
                 name="materials"
                 defaultValue={product.materials}
@@ -177,14 +181,14 @@ export default async function AdminProductEditPage({
         </details>
 
         <p className="text-xs text-warm-500 dark:text-warm-400">
-          Changes to stock are recorded automatically in inventory history.
+          {t.stockNote}
         </p>
 
         <button
           type="submit"
           className="inline-flex h-11 items-center bg-primary-500 px-6 text-xs uppercase tracking-[0.14em] text-white hover:bg-primary-600"
         >
-          Save product
+          {t.save}
         </button>
       </form>
     </div>

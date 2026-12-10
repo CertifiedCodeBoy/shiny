@@ -6,7 +6,6 @@ import {
   useContext,
   useEffect,
   useMemo,
-  useRef,
   useState,
 } from 'react';
 import type { Product } from '@/data/shiny/types';
@@ -55,7 +54,7 @@ export function CartProvider({
 }) {
   const [lines, setLines] = useState<CartLine[]>([]);
   const [isOpen, setIsOpen] = useState(false);
-  const loaded = useRef(false);
+  const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
     try {
@@ -77,12 +76,12 @@ export function CartProvider({
     } catch {
       // Ignore malformed cart data.
     } finally {
-      loaded.current = true;
+      setHydrated(true);
     }
   }, []);
 
   useEffect(() => {
-    if (!loaded.current) {
+    if (!hydrated) {
       return;
     }
     try {
@@ -90,7 +89,7 @@ export function CartProvider({
     } catch {
       // Storage may be unavailable (private mode); the cart still works in memory.
     }
-  }, [lines]);
+  }, [lines, hydrated]);
 
   const openCart = useCallback(() => setIsOpen(true), []);
   const closeCart = useCallback(() => setIsOpen(false), []);

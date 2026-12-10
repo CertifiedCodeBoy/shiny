@@ -1,8 +1,11 @@
 import Link from 'next/link';
 import { prisma } from '@/lib/prisma';
 import { formatPrice } from '@/lib/shiny';
+import { getRequestI18n } from '@/lib/i18n/server';
 
 export default async function AdminDashboardPage() {
+  const { dict } = await getRequestI18n();
+  const t = dict.admin;
   const [productCount, orderCount, pendingCount, revenue, recentOrders] =
     await Promise.all([
       prisma.product.count(),
@@ -19,15 +22,20 @@ export default async function AdminDashboardPage() {
     ]);
 
   const cards = [
-    { label: 'Products', value: String(productCount) },
-    { label: 'Orders', value: String(orderCount) },
-    { label: 'Pending orders', value: String(pendingCount) },
-    { label: 'Recorded revenue', value: formatPrice(revenue._sum.totalDzd ?? 0) },
+    { label: t.dashboard.products, value: String(productCount) },
+    { label: t.dashboard.orders, value: String(orderCount) },
+    { label: t.dashboard.pending, value: String(pendingCount) },
+    {
+      label: t.dashboard.revenue,
+      value: formatPrice(revenue._sum.totalDzd ?? 0),
+    },
   ];
 
   return (
     <div>
-      <h1 className="font-display text-3xl font-medium">Dashboard</h1>
+      <h1 className="font-display text-3xl font-medium">
+        {t.dashboard.title}
+      </h1>
       <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {cards.map((card) => (
           <div
@@ -44,17 +52,19 @@ export default async function AdminDashboardPage() {
 
       <div className="mt-10">
         <div className="flex items-center justify-between">
-          <h2 className="font-display text-2xl font-medium">Recent orders</h2>
+          <h2 className="font-display text-2xl font-medium">
+            {t.dashboard.recentOrders}
+          </h2>
           <Link
             href="/admin/orders"
             className="text-xs uppercase tracking-[0.1em] text-primary-600 underline underline-offset-4 dark:text-primary-300"
           >
-            View all
+            {t.dashboard.viewAll}
           </Link>
         </div>
         {recentOrders.length === 0 ? (
           <p className="mt-4 text-sm text-warm-600 dark:text-warm-300">
-            No orders yet.
+            {t.dashboard.noOrders}
           </p>
         ) : (
           <ul className="mt-4 divide-y divide-warm-200 border-y border-warm-200 dark:divide-warm-800 dark:border-warm-800">
@@ -74,7 +84,9 @@ export default async function AdminDashboardPage() {
                 <div className="text-right text-sm">
                   <p>{formatPrice(order.totalDzd)}</p>
                   <p className="text-xs uppercase tracking-[0.1em] text-warm-500 dark:text-warm-400">
-                    {order.status}
+                    {t.orders.statuses[
+                      order.status as keyof typeof t.orders.statuses
+                    ] ?? order.status}
                   </p>
                 </div>
               </li>

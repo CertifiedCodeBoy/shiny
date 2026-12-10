@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { createCategoryAction } from '@/app/admin/actions';
 import { prisma } from '@/lib/prisma';
+import { getRequestI18n } from '@/lib/i18n/server';
 
 const fieldClass =
   'mt-1 h-10 w-full border border-warm-300 bg-transparent px-2 text-sm dark:border-warm-700';
@@ -11,6 +12,9 @@ export default async function AdminCategoryCreatePage({
   searchParams: Promise<{ error?: string }>;
 }) {
   const query = await searchParams;
+  const { dict } = await getRequestI18n();
+  const t = dict.admin.categories;
+  const c = dict.admin.common;
   const categories = await prisma.category.findMany({
     orderBy: [{ sortOrder: 'asc' }, { name: 'asc' }],
   });
@@ -21,36 +25,37 @@ export default async function AdminCategoryCreatePage({
         href="/admin/categories"
         className="text-xs uppercase tracking-[0.1em] text-warm-500 underline underline-offset-4 dark:text-warm-400"
       >
-        ← Categories
+        ← {t.title}
       </Link>
-      <h1 className="mt-3 font-display text-3xl font-medium">Add category</h1>
+      <h1 className="mt-3 font-display text-3xl font-medium">
+        {t.createTitle}
+      </h1>
 
       {query.error ? (
         <p className="mt-4 border border-primary-300 bg-primary-50 px-4 py-3 text-sm text-primary-900 dark:border-primary-700 dark:bg-primary-950/50 dark:text-primary-100">
-          Could not create the category. Check the required fields and ensure
-          the slug is unique.
+          {t.createError}
         </p>
       ) : null}
 
       <form action={createCategoryAction} className="mt-6 space-y-5">
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="block text-xs uppercase tracking-[0.1em] text-warm-600 dark:text-warm-300">
-            Name
+            {c.name}
             <input name="name" className={fieldClass} required />
           </label>
           <label className="block text-xs uppercase tracking-[0.1em] text-warm-600 dark:text-warm-300">
-            Slug
+            {c.slug}
             <input
               name="slug"
-              placeholder="new-category"
+              placeholder={t.slugPlaceholder}
               className={fieldClass}
               required
             />
           </label>
           <label className="block text-xs uppercase tracking-[0.1em] text-warm-600 dark:text-warm-300">
-            Parent
+            {t.parent}
             <select name="parentId" className={fieldClass}>
-              <option value="">Root category</option>
+              <option value="">{c.rootCategory}</option>
               {categories.map((category) => (
                 <option key={category.id} value={category.id}>
                   {category.name}
@@ -59,7 +64,7 @@ export default async function AdminCategoryCreatePage({
             </select>
           </label>
           <label className="block text-xs uppercase tracking-[0.1em] text-warm-600 dark:text-warm-300">
-            Sort order
+            {c.sortOrder}
             <input
               name="sortOrder"
               type="number"
@@ -68,19 +73,19 @@ export default async function AdminCategoryCreatePage({
             />
           </label>
           <label className="block text-xs uppercase tracking-[0.1em] text-warm-600 dark:text-warm-300">
-            Image URL
+            {c.imageUrl}
             <input name="image" className={fieldClass} />
           </label>
           <label className="block text-xs uppercase tracking-[0.1em] text-warm-600 dark:text-warm-300">
-            Active
+            {c.active}
             <select name="active" defaultValue="true" className={fieldClass}>
-              <option value="true">Active</option>
-              <option value="false">Hidden</option>
+              <option value="true">{c.active}</option>
+              <option value="false">{c.hidden}</option>
             </select>
           </label>
         </div>
         <label className="block text-xs uppercase tracking-[0.1em] text-warm-600 dark:text-warm-300">
-          Description
+          {c.description}
           <textarea
             name="description"
             rows={3}
@@ -91,7 +96,7 @@ export default async function AdminCategoryCreatePage({
           type="submit"
           className="inline-flex h-11 items-center bg-primary-500 px-6 text-xs uppercase tracking-[0.14em] text-white hover:bg-primary-600"
         >
-          Create category
+          {t.create}
         </button>
       </form>
     </div>

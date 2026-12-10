@@ -10,6 +10,8 @@ import {
 import { primaryButton, secondaryButton } from '@/lib/shiny';
 import { cn } from '@/lib/utils';
 import { BrandWordmark } from '@/components/shiny/BrandWordmark';
+import { LanguageSwitcher } from '@/components/shiny/LanguageSwitcher';
+import { useI18n } from '@/components/shiny/I18nProvider';
 
 const initialState: LoginState = {};
 const isDev = process.env.NODE_ENV !== 'production';
@@ -18,6 +20,8 @@ const fieldClass =
   'mt-2 h-11 w-full border border-warm-300 bg-transparent px-3 text-sm text-warm-900 focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500 dark:border-warm-700 dark:text-warm-100';
 
 export default function AdminLoginPage() {
+  const { dict } = useI18n();
+  const t = dict.admin.login;
   const [state, formAction, pending] = useActionState(
     loginAction,
     initialState,
@@ -30,13 +34,14 @@ export default function AdminLoginPage() {
   return (
     <div className="flex min-h-screen w-full items-center justify-center bg-warm-50 px-4 dark:bg-warm-950">
       <div className="w-full max-w-md border border-warm-200 bg-white p-8 dark:border-warm-800 dark:bg-warm-900">
+        <div className="flex justify-end">
+          <LanguageSwitcher mode="cookie" />
+        </div>
         <div className="text-center">
           <BrandWordmark className="text-4xl" />
-          <h1 className="mt-4 font-display text-2xl font-medium">
-            Administrator login
-          </h1>
+          <h1 className="mt-4 font-display text-2xl font-medium">{t.title}</h1>
           <p className="mt-2 text-sm text-warm-600 dark:text-warm-300">
-            This area is for SHINY administrators only.
+            {t.subtitle}
           </p>
         </div>
 
@@ -51,7 +56,7 @@ export default function AdminLoginPage() {
           ) : null}
 
           <label className="block text-xs uppercase tracking-[0.12em] text-warm-600 dark:text-warm-300">
-            Username
+            {t.username}
             <input
               key={state.email ?? 'email'}
               required
@@ -64,7 +69,7 @@ export default function AdminLoginPage() {
           </label>
 
           <label className="block text-xs uppercase tracking-[0.12em] text-warm-600 dark:text-warm-300">
-            Password
+            {t.password}
             <input
               required
               type="password"
@@ -79,7 +84,7 @@ export default function AdminLoginPage() {
             disabled={pending}
             className={cn(primaryButton, 'w-full')}
           >
-            {pending ? 'Signing in…' : 'Sign in'}
+            {pending ? t.signingIn : t.signIn}
           </button>
         </form>
 
@@ -101,17 +106,17 @@ export default function AdminLoginPage() {
               disabled={devPending}
               className={cn(secondaryButton, 'w-full')}
             >
-              {devPending ? 'Signing in…' : 'Direct dev sign-in'}
+              {devPending ? t.signingIn : t.devSignIn}
             </button>
             <p className="text-center text-[0.6875rem] uppercase tracking-[0.16em] text-warm-500 dark:text-warm-400">
-              Development only — uses ADMIN_EMAIL / ADMIN_PASSWORD
+              {t.devNote}
             </p>
           </form>
         ) : null}
 
         <p className="mt-6 text-center text-xs text-warm-500 dark:text-warm-400">
           <Link href="/store" className="underline underline-offset-4">
-            Return to the store
+            {t.returnToStore}
           </Link>
         </p>
       </div>

@@ -5,6 +5,7 @@ import {
   updateCategoryAction,
 } from '@/app/admin/actions';
 import { prisma } from '@/lib/prisma';
+import { getRequestI18n } from '@/lib/i18n/server';
 
 const fieldClass =
   'mt-1 h-10 w-full border border-warm-300 bg-transparent px-2 text-sm dark:border-warm-700';
@@ -15,6 +16,9 @@ export default async function AdminCategoriesPage({
   searchParams: Promise<{ saved?: string; error?: string }>;
 }) {
   const query = await searchParams;
+  const { dict } = await getRequestI18n();
+  const t = dict.admin.categories;
+  const c = dict.admin.common;
   const categories = await prisma.category.findMany({
     orderBy: [{ sortOrder: 'asc' }, { name: 'asc' }],
   });
@@ -52,29 +56,27 @@ export default async function AdminCategoriesPage({
     <div className="max-w-6xl">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="font-display text-3xl font-medium">Categories</h1>
+          <h1 className="font-display text-3xl font-medium">{t.title}</h1>
           <p className="mt-2 text-sm text-warm-600 dark:text-warm-300">
-            Manage the storefront hierarchy. Empty categories stay hidden from
-            customers until they contain published products, except Autres,
-            which is always visible for uncategorized products.
+            {t.intro}
           </p>
         </div>
         <Link
           href="/admin/categories/new"
           className="inline-flex h-10 items-center bg-primary-500 px-4 text-xs uppercase tracking-[0.14em] text-white hover:bg-primary-600"
         >
-          Add category
+          {t.add}
         </Link>
       </div>
 
       {query.saved ? (
         <p className="mt-6 border border-primary-300 bg-primary-50 px-4 py-3 text-sm text-primary-900 dark:border-primary-700 dark:bg-primary-950/50 dark:text-primary-100">
-          Category saved.
+          {t.saved}
         </p>
       ) : null}
       {query.error ? (
         <p className="mt-6 border border-primary-300 bg-primary-50 px-4 py-3 text-sm text-primary-900 dark:border-primary-700 dark:bg-primary-950/50 dark:text-primary-100">
-          Could not save category. Check the name and unique slug.
+          {t.saveError}
         </p>
       ) : null}
 
@@ -91,7 +93,7 @@ export default async function AdminCategoriesPage({
             >
               <input type="hidden" name="id" value={category.id} />
               <label className="block text-xs uppercase tracking-[0.1em] text-warm-600 dark:text-warm-300">
-                Name
+                {c.name}
                 <input
                   name="name"
                   defaultValue={category.name}
@@ -100,7 +102,7 @@ export default async function AdminCategoriesPage({
                 />
               </label>
               <label className="block text-xs uppercase tracking-[0.1em] text-warm-600 dark:text-warm-300">
-                Slug
+                {c.slug}
                 <input
                   name="slug"
                   defaultValue={category.slug}
@@ -109,13 +111,13 @@ export default async function AdminCategoriesPage({
                 />
               </label>
               <label className="block text-xs uppercase tracking-[0.1em] text-warm-600 dark:text-warm-300">
-                Parent
+                {t.parent}
                 <select
                   name="parentId"
                   defaultValue={category.parentId ?? ''}
                   className={fieldClass}
                 >
-                  <option value="">Root category</option>
+                  <option value="">{c.rootCategory}</option>
                   {categories
                     .filter((candidate) => candidate.id !== category.id)
                     .map((candidate) => (
@@ -126,7 +128,7 @@ export default async function AdminCategoriesPage({
                 </select>
               </label>
               <label className="block text-xs uppercase tracking-[0.1em] text-warm-600 dark:text-warm-300">
-                Sort order
+                {c.sortOrder}
                 <input
                   name="sortOrder"
                   type="number"
@@ -135,7 +137,7 @@ export default async function AdminCategoriesPage({
                 />
               </label>
               <label className="block text-xs uppercase tracking-[0.1em] text-warm-600 dark:text-warm-300">
-                Image URL
+                {c.imageUrl}
                 <input
                   name="image"
                   defaultValue={category.image ?? ''}
@@ -143,18 +145,18 @@ export default async function AdminCategoriesPage({
                 />
               </label>
               <label className="block text-xs uppercase tracking-[0.1em] text-warm-600 dark:text-warm-300">
-                Active
+                {c.active}
                 <select
                   name="active"
                   defaultValue={String(category.active)}
                   className={fieldClass}
                 >
-                  <option value="true">Active</option>
-                  <option value="false">Hidden</option>
+                   <option value="true">{c.active}</option>
+                  <option value="false">{c.hidden}</option>
                 </select>
               </label>
               <label className="block text-xs uppercase tracking-[0.1em] text-warm-600 dark:text-warm-300 sm:col-span-2">
-                Description
+                {c.description}
                 <input
                   name="description"
                   defaultValue={category.description ?? ''}
@@ -166,7 +168,7 @@ export default async function AdminCategoriesPage({
                   type="submit"
                   className="inline-flex h-10 items-center bg-primary-500 px-5 text-xs uppercase tracking-[0.14em] text-white hover:bg-primary-600"
                 >
-                  Save
+                  {c.save}
                 </button>
               </div>
             </form>
@@ -176,7 +178,7 @@ export default async function AdminCategoriesPage({
                 type="submit"
                 className="text-[0.6875rem] uppercase tracking-[0.12em] text-warm-500 underline underline-offset-4 transition-colors hover:text-primary-600 dark:text-warm-400 dark:hover:text-primary-300"
               >
-                Delete
+                {c.delete}
               </button>
             </form>
           </div>

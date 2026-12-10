@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { prisma } from '@/lib/prisma';
 import { updateCollectionAction } from '@/app/admin/actions';
+import { getRequestI18n } from '@/lib/i18n/server';
 
 const fieldClass =
   'mt-1 h-9 w-full border border-warm-300 bg-transparent px-2 text-sm dark:border-warm-700';
@@ -11,6 +12,9 @@ export default async function AdminCollectionsPage({
   searchParams: Promise<{ saved?: string; error?: string }>;
 }) {
   const query = await searchParams;
+  const { dict } = await getRequestI18n();
+  const t = dict.admin.collections;
+  const c = dict.admin.common;
   const collections = await prisma.collection.findMany({
     orderBy: { sortOrder: 'asc' },
   });
@@ -19,27 +23,27 @@ export default async function AdminCollectionsPage({
     <div className="max-w-4xl">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="font-display text-3xl font-medium">Collections</h1>
+          <h1 className="font-display text-3xl font-medium">{t.title}</h1>
           <p className="mt-2 text-sm text-warm-600 dark:text-warm-300">
-            Collections define the categories customers browse in the store.
+            {t.intro}
           </p>
         </div>
         <Link
           href="/admin/collections/new"
           className="inline-flex h-10 items-center bg-primary-500 px-5 text-xs uppercase tracking-[0.12em] text-white hover:bg-primary-600"
         >
-          Add collection
+          {t.add}
         </Link>
       </div>
 
       {query.saved ? (
         <p className="mt-4 border border-primary-300 bg-primary-50 px-4 py-3 text-sm text-primary-900 dark:border-primary-700 dark:bg-primary-950/50 dark:text-primary-100">
-          Collection saved.
+          {t.saved}
         </p>
       ) : null}
       {query.error ? (
         <p className="mt-4 border border-primary-300 bg-primary-50 px-4 py-3 text-sm text-primary-900 dark:border-primary-700 dark:bg-primary-950/50 dark:text-primary-100">
-          Could not save collection.
+          {t.saveError}
         </p>
       ) : null}
 
@@ -53,19 +57,19 @@ export default async function AdminCollectionsPage({
             <input type="hidden" name="id" value={collection.id} />
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
               <label className="block text-xs uppercase tracking-[0.1em] text-warm-600 dark:text-warm-300">
-                Name
+                {c.name}
                 <input name="name" defaultValue={collection.name} className={fieldClass} required />
               </label>
               <label className="block text-xs uppercase tracking-[0.1em] text-warm-600 dark:text-warm-300">
-                Slug
+                {c.slug}
                 <input name="slug" defaultValue={collection.slug} className={fieldClass} required />
               </label>
               <label className="block text-xs uppercase tracking-[0.1em] text-warm-600 dark:text-warm-300">
-                Image URL
+                {c.imageUrl}
                 <input name="image" defaultValue={collection.image ?? ''} className={fieldClass} />
               </label>
               <label className="block text-xs uppercase tracking-[0.1em] text-warm-600 dark:text-warm-300">
-                Sort order
+                {c.sortOrder}
                 <input
                   name="sortOrder"
                   type="number"
@@ -75,7 +79,7 @@ export default async function AdminCollectionsPage({
               </label>
             </div>
             <label className="mt-3 block text-xs uppercase tracking-[0.1em] text-warm-600 dark:text-warm-300">
-              Description
+              {c.description}
               <textarea
                 name="description"
                 defaultValue={collection.description ?? ''}
@@ -87,7 +91,7 @@ export default async function AdminCollectionsPage({
               type="submit"
               className="mt-3 inline-flex h-9 items-center bg-primary-500 px-4 text-[0.6875rem] uppercase tracking-[0.12em] text-white hover:bg-primary-600"
             >
-              Save
+              {c.save}
             </button>
           </form>
         ))}

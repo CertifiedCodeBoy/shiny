@@ -1,6 +1,7 @@
 'use client';
 
 import Image from 'next/image';
+import { Trash2 } from 'lucide-react';
 import type { CartLine } from './CartContext';
 import { formatPrice } from '@/lib/shiny';
 import { useI18n } from './I18nProvider';
@@ -68,8 +69,10 @@ export function CartItem({
           <button
             type="button"
             onClick={onRemove}
-            className="text-[0.6875rem] uppercase tracking-[0.12em] text-warm-500 transition-colors hover:text-primary-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-400 dark:text-warm-400 dark:hover:text-primary-300"
+            aria-label={`${dict.cart.remove} ${line.name}`}
+            className="inline-flex h-9 items-center gap-1.5 border border-warm-300 px-3 text-[0.6875rem] uppercase tracking-[0.12em] text-warm-600 transition-colors hover:border-primary-500 hover:bg-primary-50 hover:text-primary-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-400 dark:border-warm-700 dark:text-warm-300 dark:hover:border-primary-400 dark:hover:bg-primary-950/40 dark:hover:text-primary-200"
           >
+            <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
             {dict.cart.remove}
           </button>
         </div>

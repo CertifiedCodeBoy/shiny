@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { BrandWordmark } from '@/components/shiny/BrandWordmark';
 import { I18nProvider } from '@/components/shiny/I18nProvider';
+import { LanguageSwitcher } from '@/components/shiny/LanguageSwitcher';
 import { isLocale, localizedPath } from '@/lib/i18n/config';
 import { getDictionary } from '@/lib/i18n/dictionaries';
 
@@ -32,9 +33,12 @@ export default async function BuyLayout({
             >
               <BrandWordmark className="text-3xl" />
             </Link>
-            <span className="text-[0.625rem] uppercase tracking-[0.16em] text-primary-600 dark:text-primary-300">
-              {dict.checkout.title}
-            </span>
+            <div className="flex items-center gap-4">
+              <span className="text-[0.625rem] uppercase tracking-[0.16em] text-primary-600 dark:text-primary-300">
+                {dict.checkout.title}
+              </span>
+              <LanguageSwitcher />
+            </div>
           </div>
         </header>
 

@@ -10,7 +10,11 @@ export function middleware(request: NextRequest) {
 
   if (pathname.startsWith('/admin') || pathname.startsWith('/dashboard')) {
     const requestHeaders = new Headers(request.headers);
-    requestHeaders.set('x-shiny-locale', 'en');
+    const adminLocale = request.cookies.get('shiny_admin_locale')?.value;
+    requestHeaders.set(
+      'x-shiny-locale',
+      isLocale(adminLocale) ? adminLocale : 'en',
+    );
 
     return NextResponse.next({ request: { headers: requestHeaders } });
   }

@@ -29,6 +29,7 @@
     --border: 240 5.9% 90%;
     --input: 240 5.9% 90%;
     --radius: 0.5rem;
+    color-scheme: light;
   }
 
   .dark {
@@ -49,6 +50,17 @@
     --destructive-foreground: 0 85.7% 97.3%;
     --border: 240 3.7% 15.9%;
     --input: 240 3.7% 15.9%;
+    color-scheme: dark;
+  }
+
+  select option {
+    color: #1c1917;
+    background-color: #fafaf9;
+  }
+
+  .dark select option {
+    color: #f5f5f4;
+    background-color: #1c1917;
   }
 
   *,

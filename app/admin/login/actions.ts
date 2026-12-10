@@ -5,11 +5,12 @@ import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { prisma } from '@/lib/prisma';
 import { createAdminSession } from '@/lib/auth';
+import { getRequestLocale } from '@/lib/i18n/server';
+import { getDictionary } from '@/lib/i18n/dictionaries';
 
-const loginSchema = z.object({
-  email: z.string().trim().min(1, 'Enter your username.'),
-  password: z.string().min(1, 'Enter your password.'),
-});
+async function loginMessages() {
+  return getDictionary(await getRequestLocale()).admin.login;
+}
 
 export type LoginState = {
   error?: string;
@@ -33,6 +34,11 @@ export async function loginAction(
   _previous: LoginState,
   formData: FormData,
 ): Promise<LoginState> {
+  const messages = await loginMessages();
+  const loginSchema = z.object({
+    email: z.string().trim().min(1, messages.errorUsername),
+    password: z.string().min(1, messages.errorPassword),
+  });
   const parsed = loginSchema.safeParse({
     email: formData.get('email'),
     password: formData.get('password'),
@@ -40,7 +46,7 @@ export async function loginAction(
 
   if (!parsed.success) {
     return {
-      error: parsed.error.issues[0]?.message ?? 'Invalid credentials.',
+      error: parsed.error.issues[0]?.message ?? messages.errorInvalid,
       email: String(formData.get('email') ?? ''),
     };
   }
@@ -51,7 +57,7 @@ export async function loginAction(
   );
 
   if (!admin) {
-    return { error: 'Email or password is incorrect.', email: parsed.data.email };
+    return { error: messages.errorIncorrect, email: parsed.data.email };
   }
 
   await createAdminSession({ userId: admin.id, email: admin.email });
@@ -62,26 +68,23 @@ export async function devLoginAction(
   _previous: LoginState,
   _formData: FormData,
 ): Promise<LoginState> {
+  const messages = await loginMessages();
+
   if (process.env.NODE_ENV === 'production') {
-    return { error: 'Developer login is disabled in production.' };
+    return { error: messages.errorDevDisabled };
   }
 
   const email = process.env.ADMIN_EMAIL?.trim();
   const password = process.env.ADMIN_PASSWORD;
 
   if (!email || !password) {
-    return {
-      error: 'ADMIN_EMAIL and ADMIN_PASSWORD must be set for developer login.',
-    };
+    return { error: messages.errorDevConfig };
   }
 
   const admin = await authenticateAdmin(email, password);
 
   if (!admin) {
-    return {
-      error:
-        'Developer credentials do not match the seeded administrator. Run the seed.',
-    };
+    return { error: messages.errorDevMismatch };
   }
 
   await createAdminSession({ userId: admin.id, email: admin.email });

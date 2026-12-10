@@ -19,6 +19,7 @@ import {
   deleteUploadedImage,
   uploadImageFile,
 } from '@/lib/media/client';
+import { useI18n } from '@/components/shiny/I18nProvider';
 
 export type ProductImageInput = {
   id?: string;
@@ -60,6 +61,8 @@ export function ProductImageUploader({
   initialImages: ProductImageInput[];
   uploadEnabled: boolean;
 }) {
+  const { dict } = useI18n();
+  const t = dict.admin.media;
   const rootRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const itemsRef = useRef<ImageItem[]>([]);
@@ -71,7 +74,7 @@ export function ProductImageUploader({
       url: image.url,
       previewUrl: image.url,
       alt: image.alt,
-      name: image.alt ?? `Image ${index + 1}`,
+      name: image.alt ?? `${t.defaultName} ${index + 1}`,
       status: 'ready',
       isNew: false,
     })),
@@ -101,13 +104,13 @@ export function ProductImageUploader({
     const preventPendingSubmit = (event: Event) => {
       if (itemsRef.current.some((item) => item.status === 'uploading')) {
         event.preventDefault();
-        setError('Wait for the images to finish uploading before saving.');
+        setError(t.waitUpload);
       }
     };
     form.addEventListener('submit', preventPendingSubmit, true);
     return () =>
       form.removeEventListener('submit', preventPendingSubmit, true);
-  }, []);
+  }, [t.waitUpload]);
 
   function setNextItems(
     updater: (current: ImageItem[]) => ImageItem[],
@@ -127,9 +130,7 @@ export function ProductImageUploader({
 
   async function addFiles(files: File[]) {
     if (!uploadEnabled) {
-      setError(
-        'Image uploads are not configured. Add BLOB_READ_WRITE_TOKEN to enable uploads.',
-      );
+      setError(t.notConfigured);
       return;
     }
 
@@ -137,7 +138,7 @@ export function ProductImageUploader({
     const available = Math.max(0, IMAGE_MAX_PER_PRODUCT - current.length);
     if (available === 0) {
       setError(
-        `You can add up to ${IMAGE_MAX_PER_PRODUCT} images per product.`,
+        t.maxReached.replace('{count}', String(IMAGE_MAX_PER_PRODUCT)),
       );
       return;
     }
@@ -145,7 +146,10 @@ export function ProductImageUploader({
     const accepted = files.slice(0, available);
     if (files.length > available) {
       setError(
-        `Only ${available} more image${available === 1 ? '' : 's'} can be added.`,
+        (available === 1 ? t.onlyMoreOne : t.onlyMoreMany).replace(
+          '{count}',
+          String(available),
+        ),
       );
     } else {
       setError(null);
@@ -155,7 +159,7 @@ export function ProductImageUploader({
     for (const file of accepted) {
       const type = fileType(file);
       if (!isAllowedImageType(type)) {
-        setError('Use JPEG, PNG, WebP, or AVIF images.');
+        setError(t.useTypes);
         continue;
       }
 
@@ -201,7 +205,7 @@ export function ProductImageUploader({
           error:
             uploadError instanceof Error
               ? uploadError.message
-              : 'The image could not be uploaded.',
+              : t.errorDefault,
         });
       }
     }
@@ -257,7 +261,7 @@ export function ProductImageUploader({
     <div ref={rootRef} className="space-y-3">
       <div className="flex items-center justify-between gap-3">
         <span className="text-xs uppercase tracking-[0.1em] text-warm-600 dark:text-warm-300">
-          Product images
+          {t.title}
         </span>
         <span className="text-xs text-warm-500 dark:text-warm-400">
           {items.length} / {IMAGE_MAX_PER_PRODUCT}
@@ -292,7 +296,7 @@ export function ProductImageUploader({
         >
           <ImagePlus className="mx-auto h-6 w-6 text-warm-400" aria-hidden="true" />
           <p className="mt-2 text-sm text-warm-600 dark:text-warm-300">
-            Drag images here, or choose files from your device.
+            {t.dragHint}
           </p>
           <button
             type="button"
@@ -300,7 +304,7 @@ export function ProductImageUploader({
             disabled={items.length >= IMAGE_MAX_PER_PRODUCT}
             className="mt-3 inline-flex h-10 items-center border border-warm-300 px-4 text-xs uppercase tracking-[0.12em] text-warm-700 hover:border-warm-700 disabled:opacity-50 dark:border-warm-700 dark:text-warm-200 dark:hover:border-warm-400"
           >
-            Choose images
+            {t.choose}
           </button>
           <input
             ref={inputRef}
@@ -314,14 +318,12 @@ export function ProductImageUploader({
             }}
           />
           <p className="mt-2 text-[0.6875rem] text-warm-500 dark:text-warm-400">
-            JPEG, PNG, WebP or AVIF · up to 10 MB each. Large images are
-            compressed before upload.
+            {t.typesHint}
           </p>
         </div>
       ) : (
         <p className="border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-100">
-          Image uploads are disabled because Blob storage is not configured.
-          You can still save drafts without images.
+          {t.disabled}
         </p>
       )}
 
@@ -353,17 +355,17 @@ export function ProductImageUploader({
                 />
                 {item.status === 'uploading' ? (
                   <div className="absolute inset-0 flex items-center justify-center bg-warm-950/55 text-xs uppercase tracking-[0.12em] text-white">
-                    Uploading…
+                    {t.uploading}
                   </div>
                 ) : null}
                 {item.status === 'error' ? (
                   <div className="absolute inset-0 flex items-center justify-center bg-red-950/70 p-2 text-center text-[0.6875rem] leading-4 text-white">
-                    {item.error ?? 'Upload failed'}
+                    {item.error ?? t.uploadFailed}
                   </div>
                 ) : null}
                 {index === 0 && item.status === 'ready' ? (
                   <span className="absolute left-2 top-2 bg-primary-500 px-2 py-1 text-[0.5625rem] uppercase tracking-[0.12em] text-white">
-                    Primary
+                    {t.primary}
                   </span>
                 ) : null}
                 <span className="absolute right-2 top-2 cursor-grab bg-warm-950/55 p-1 text-white">
@@ -376,7 +378,7 @@ export function ProductImageUploader({
                     type="button"
                     onClick={() => moveItem(index, 0)}
                     disabled={index === 0}
-                    aria-label="Make primary image"
+                    aria-label={t.makePrimary}
                     className="p-1.5 text-warm-500 hover:text-primary-600 disabled:opacity-30 dark:text-warm-400 dark:hover:text-primary-300"
                   >
                     <Star className="h-3.5 w-3.5" aria-hidden="true" />
@@ -385,7 +387,7 @@ export function ProductImageUploader({
                     type="button"
                     onClick={() => moveItem(index, index - 1)}
                     disabled={index === 0}
-                    aria-label="Move image earlier"
+                    aria-label={t.moveEarlier}
                     className="p-1.5 text-warm-500 hover:text-warm-800 disabled:opacity-30 dark:text-warm-400 dark:hover:text-warm-100"
                   >
                     <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" />
@@ -394,7 +396,7 @@ export function ProductImageUploader({
                     type="button"
                     onClick={() => moveItem(index, index + 1)}
                     disabled={index === items.length - 1}
-                    aria-label="Move image later"
+                    aria-label={t.moveLater}
                     className="p-1.5 text-warm-500 hover:text-warm-800 disabled:opacity-30 dark:text-warm-400 dark:hover:text-warm-100"
                   >
                     <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
@@ -403,7 +405,7 @@ export function ProductImageUploader({
                 <button
                   type="button"
                   onClick={() => removeItem(item.key)}
-                  aria-label="Remove image"
+                  aria-label={t.remove}
                   className="p-1.5 text-warm-500 hover:text-red-600 dark:text-warm-400 dark:hover:text-red-300"
                 >
                   <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
@@ -414,13 +416,13 @@ export function ProductImageUploader({
         </ul>
       ) : (
         <p className="text-sm text-warm-500 dark:text-warm-400">
-          No images yet. Drafts can be saved without images.
+          {t.empty}
         </p>
       )}
 
       {uploading ? (
         <p className="text-xs text-warm-500 dark:text-warm-400">
-          Keep this page open while images finish uploading.
+          {t.keepOpen}
         </p>
       ) : null}
     </div>

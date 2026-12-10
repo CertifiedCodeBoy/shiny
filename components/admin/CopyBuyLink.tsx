@@ -2,8 +2,11 @@
 
 import { useState } from 'react';
 import { Check, Copy } from 'lucide-react';
+import { useI18n } from '@/components/shiny/I18nProvider';
 
 export function CopyBuyLink({ slug }: { slug: string }) {
+  const { dict } = useI18n();
+  const t = dict.admin.copyLink;
   const [copied, setCopied] = useState(false);
 
   const copy = async () => {
@@ -13,7 +16,7 @@ export function CopyBuyLink({ slug }: { slug: string }) {
       setCopied(true);
       window.setTimeout(() => setCopied(false), 2000);
     } catch {
-      window.prompt('Copy this direct purchase link', url);
+      window.prompt(t.prompt, url);
     }
   };
 
@@ -32,7 +35,7 @@ export function CopyBuyLink({ slug }: { slug: string }) {
         ) : (
           <Copy className="h-3.5 w-3.5" aria-hidden="true" />
         )}
-        {copied ? 'Copied' : 'Copy direct purchase link'}
+        {copied ? t.copied : t.copy}
       </button>
     </div>
   );

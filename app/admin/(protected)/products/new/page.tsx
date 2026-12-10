@@ -4,6 +4,7 @@ import { ProductCategoryFields } from '@/components/admin/ProductCategoryFields'
 import { ProductImageUploader } from '@/components/admin/ProductImageUploader';
 import { getMediaUploadMode } from '@/lib/media/storage';
 import { prisma } from '@/lib/prisma';
+import { getRequestI18n } from '@/lib/i18n/server';
 
 const fieldClass =
   'mt-1 h-10 w-full border border-warm-300 bg-transparent px-2 text-sm dark:border-warm-700';
@@ -14,6 +15,9 @@ export default async function AdminProductCreatePage({
   searchParams: Promise<{ error?: string }>;
 }) {
   const query = await searchParams;
+  const { dict } = await getRequestI18n();
+  const t = dict.admin.productForm;
+  const c = dict.admin.common;
   const [collections, categories] = await Promise.all([
     prisma.collection.findMany({ orderBy: { sortOrder: 'asc' } }),
     prisma.category.findMany({
@@ -29,33 +33,32 @@ export default async function AdminProductCreatePage({
         href="/admin/products"
         className="text-xs uppercase tracking-[0.1em] text-warm-500 underline underline-offset-4 dark:text-warm-400"
       >
-        ← Products
+        ← {t.back}
       </Link>
-      <h1 className="mt-3 font-display text-3xl font-medium">Add product</h1>
+      <h1 className="mt-3 font-display text-3xl font-medium">{t.addTitle}</h1>
 
       {query.error ? (
         <p className="mt-4 border border-primary-300 bg-primary-50 px-4 py-3 text-sm text-primary-900 dark:border-primary-700 dark:bg-primary-950/50 dark:text-primary-100">
-          Could not create the product. Check the name, price, stock and unique
-          fields.
+          {t.createError}
         </p>
       ) : null}
 
       <form action={createProductAction} className="mt-6 space-y-5">
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="block text-xs uppercase tracking-[0.1em] text-warm-600 dark:text-warm-300">
-            Product name
+            {t.name}
             <input name="name" className={fieldClass} required />
           </label>
           <label className="block text-xs uppercase tracking-[0.1em] text-warm-600 dark:text-warm-300">
-            Slug (optional)
+            {t.slugOptional}
             <input
               name="slug"
-              placeholder="Generated from the name when empty"
+              placeholder={t.slugPlaceholder}
               className={fieldClass}
             />
           </label>
           <label className="block text-xs uppercase tracking-[0.1em] text-warm-600 dark:text-warm-300">
-            Price (DA)
+            {t.price}
             <input
               name="priceDzd"
               type="number"
@@ -65,7 +68,7 @@ export default async function AdminProductCreatePage({
             />
           </label>
           <label className="block text-xs uppercase tracking-[0.1em] text-warm-600 dark:text-warm-300">
-            Stock quantity
+            {t.stockQuantity}
             <input
               name="stock"
               type="number"
@@ -76,18 +79,18 @@ export default async function AdminProductCreatePage({
             />
           </label>
           <label className="block text-xs uppercase tracking-[0.1em] text-warm-600 dark:text-warm-300">
-            SKU (optional)
+            {t.skuOptional}
             <input
               name="sku"
-              placeholder="Generated automatically when empty"
+              placeholder={t.skuPlaceholder}
               className={fieldClass}
             />
           </label>
           <label className="block text-xs uppercase tracking-[0.1em] text-warm-600 dark:text-warm-300">
-            Status
+            {t.status}
             <select name="status" defaultValue="active" className={fieldClass}>
-              <option value="active">Published</option>
-              <option value="draft">Draft</option>
+              <option value="active">{c.published}</option>
+              <option value="draft">{c.draft}</option>
             </select>
           </label>
         </div>
@@ -98,7 +101,7 @@ export default async function AdminProductCreatePage({
         />
 
         <label className="block text-xs uppercase tracking-[0.1em] text-warm-600 dark:text-warm-300">
-          Description (optional)
+          {t.descriptionOptional}
           <textarea
             name="description"
             rows={3}
@@ -113,11 +116,11 @@ export default async function AdminProductCreatePage({
 
         <details className="border border-warm-200 p-4 dark:border-warm-800">
           <summary className="cursor-pointer text-xs uppercase tracking-[0.1em] text-warm-600 dark:text-warm-300">
-            Additional details (optional)
+            {t.additionalDetails}
           </summary>
           <div className="mt-4 space-y-4">
             <label className="block text-xs uppercase tracking-[0.1em] text-warm-600 dark:text-warm-300">
-              Details
+              {t.details}
               <textarea
                 name="details"
                 rows={3}
@@ -125,7 +128,7 @@ export default async function AdminProductCreatePage({
               />
             </label>
             <label className="block text-xs uppercase tracking-[0.1em] text-warm-600 dark:text-warm-300">
-              Materials
+              {t.materials}
               <input name="materials" className={fieldClass} />
             </label>
           </div>
@@ -135,7 +138,7 @@ export default async function AdminProductCreatePage({
           type="submit"
           className="inline-flex h-11 items-center bg-primary-500 px-6 text-xs uppercase tracking-[0.14em] text-white hover:bg-primary-600"
         >
-          Create product
+          {t.create}
         </button>
       </form>
     </div>

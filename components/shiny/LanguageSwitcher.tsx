@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { useRef } from 'react';
 import { Check, ChevronDown, Globe2 } from 'lucide-react';
 import {
@@ -17,16 +17,27 @@ import { useI18n } from './I18nProvider';
 export function LanguageSwitcher({
   className,
   placement = 'bottom',
+  mode = 'url',
+  cookieName = 'shiny_admin_locale',
 }: {
   className?: string;
   placement?: 'bottom' | 'top';
+  mode?: 'url' | 'cookie';
+  cookieName?: string;
 }) {
   const { locale, dict } = useI18n();
   const pathname = usePathname();
+  const router = useRouter();
   const detailsRef = useRef<HTMLDetailsElement>(null);
 
   const close = () => {
     detailsRef.current?.removeAttribute('open');
+  };
+
+  const selectCookieLocale = (option: (typeof locales)[number]) => {
+    document.cookie = `${cookieName}=${option}; path=/; max-age=31536000; samesite=lax`;
+    close();
+    router.refresh();
   };
 
   return (
@@ -57,6 +68,34 @@ export function LanguageSwitcher({
         </p>
         {locales.map((option) => {
           const active = option === locale;
+          const itemClassName = cn(
+            'flex w-full items-center justify-between gap-3 px-3 py-2 text-start text-sm transition-colors hover:bg-warm-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-400 dark:hover:bg-warm-800',
+            active
+              ? 'text-primary-600 dark:text-primary-300'
+              : 'text-warm-700 dark:text-warm-200',
+          );
+          const content = (
+            <>
+              <span>{localeLabels[option]}</span>
+              {active ? (
+                <Check className="h-3.5 w-3.5" aria-hidden="true" />
+              ) : null}
+            </>
+          );
+
+          if (mode === 'cookie') {
+            return (
+              <button
+                key={option}
+                type="button"
+                onClick={() => selectCookieLocale(option)}
+                lang={option}
+                className={itemClassName}
+              >
+                {content}
+              </button>
+            );
+          }
 
           return (
             <Link
@@ -64,17 +103,9 @@ export function LanguageSwitcher({
               href={localizedPath(option, pathname)}
               onClick={close}
               hrefLang={option}
-              className={cn(
-                'flex items-center justify-between gap-3 px-3 py-2 text-sm transition-colors hover:bg-warm-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-400 dark:hover:bg-warm-800',
-                active
-                  ? 'text-primary-600 dark:text-primary-300'
-                  : 'text-warm-700 dark:text-warm-200',
-              )}
+              className={itemClassName}
             >
-              <span>{localeLabels[option]}</span>
-              {active ? (
-                <Check className="h-3.5 w-3.5" aria-hidden="true" />
-              ) : null}
+              {content}
             </Link>
           );
         })}

@@ -1,18 +1,11 @@
 import Link from 'next/link';
 import { requireAdmin } from '@/lib/auth';
+import { getRequestI18n } from '@/lib/i18n/server';
 import { logoutAction } from '../actions';
 import { BrandWordmark } from '@/components/shiny/BrandWordmark';
+import { LanguageSwitcher } from '@/components/shiny/LanguageSwitcher';
 
 export const dynamic = 'force-dynamic';
-
-const nav = [
-  { label: 'Dashboard', href: '/admin' },
-  { label: 'Products', href: '/admin/products' },
-  { label: 'Categories', href: '/admin/categories' },
-  { label: 'Collections', href: '/admin/collections' },
-  { label: 'Orders', href: '/admin/orders' },
-  { label: 'Settings', href: '/admin/settings' },
-];
 
 export default async function AdminLayout({
   children,
@@ -20,33 +13,45 @@ export default async function AdminLayout({
   children: React.ReactNode;
 }) {
   const session = await requireAdmin();
+  const { dict } = await getRequestI18n();
+  const t = dict.admin;
+
+  const nav = [
+    { label: t.nav.dashboard, href: '/admin' },
+    { label: t.nav.products, href: '/admin/products' },
+    { label: t.nav.categories, href: '/admin/categories' },
+    { label: t.nav.collections, href: '/admin/collections' },
+    { label: t.nav.orders, href: '/admin/orders' },
+    { label: t.nav.settings, href: '/admin/settings' },
+  ];
 
   return (
     <div className="min-h-screen w-full bg-warm-100 text-warm-900 dark:bg-warm-950 dark:text-warm-100">
       <header className="border-b border-warm-200 bg-warm-50 dark:border-warm-800 dark:bg-warm-900">
         <div className="mx-auto flex w-full max-w-[1400px] flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-6 lg:px-8">
           <div className="flex items-center gap-4">
-            <Link href="/admin" aria-label="SHINY admin home">
+            <Link href="/admin" aria-label={t.nav.home}>
               <BrandWordmark className="text-3xl" />
             </Link>
             <span className="text-[0.625rem] uppercase tracking-[0.16em] text-warm-500 dark:text-warm-400">
-              Admin
+              {t.nav.label}
             </span>
           </div>
           <div className="flex items-center gap-4 text-xs text-warm-500 dark:text-warm-400">
             <span>{session.email}</span>
+            <LanguageSwitcher mode="cookie" />
             <Link href="/store" className="underline underline-offset-4">
-              View store
+              {t.nav.viewStore}
             </Link>
             <form action={logoutAction}>
               <button type="submit" className="underline underline-offset-4">
-                Log out
+                {t.nav.logout}
               </button>
             </form>
           </div>
         </div>
         <nav
-          aria-label="Admin navigation"
+          aria-label={t.nav.navigation}
           className="mx-auto flex w-full max-w-[1400px] flex-wrap gap-1 px-4 pb-3 sm:px-6 lg:px-8"
         >
           {nav.map((item) => (
