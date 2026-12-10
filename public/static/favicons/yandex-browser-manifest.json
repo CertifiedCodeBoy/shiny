@@ -3,7 +3,7 @@
   "api_version": 1,
   "layout": {
     "logo": "/static/favicons/yandex-browser-50x50.png",
-    "color": "#fff",
+    "color": "#FAF8F5",
     "show_title": true
   }
 }

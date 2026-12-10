@@ -1,15 +1,15 @@
 {
-  "name": "Mevolut",
-  "short_name": "Mevolut",
-  "description": "Manage your money the easy way with Mevolut . Track expenses, send money, and grow your savings – safely and simply. Sign up free today!",
+  "name": "SHINY",
+  "short_name": "SHINY",
+  "description": "SHINY is a contemporary jewellery and accessories brand in Algeria. Discover rings, necklaces, bracelets and earrings with delivery across all 58 wilayas.",
   "dir": "auto",
-  "lang": "en-US",
+  "lang": "fr",
   "display": "standalone",
   "orientation": "any",
   "scope": "/",
-  "start_url": "/?homescreen=1",
-  "background_color": "#fff",
-  "theme_color": "#fff",
+  "start_url": "/",
+  "background_color": "#FAF8F5",
+  "theme_color": "#FAF8F5",
   "icons": [
     {
       "src": "/static/favicons/android-chrome-36x36.png",
