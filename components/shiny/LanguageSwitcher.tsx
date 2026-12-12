@@ -19,11 +19,13 @@ export function LanguageSwitcher({
   placement = 'bottom',
   mode = 'url',
   cookieName = 'shiny_admin_locale',
+  onLanguageChange,
 }: {
   className?: string;
   placement?: 'bottom' | 'top';
   mode?: 'url' | 'cookie';
   cookieName?: string;
+  onLanguageChange?: () => void;
 }) {
   const { locale, dict } = useI18n();
   const pathname = usePathname();
@@ -101,7 +103,11 @@ export function LanguageSwitcher({
             <Link
               key={option}
               href={localizedPath(option, pathname)}
-              onClick={close}
+              onClick={() => {
+                document.cookie = `shiny_locale=${option}; path=/; max-age=31536000; samesite=lax`;
+                close();
+                if (option !== locale) onLanguageChange?.();
+              }}
               hrefLang={option}
               className={itemClassName}
             >

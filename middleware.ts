@@ -41,7 +41,19 @@ export function middleware(request: NextRequest) {
     }
   }
 
-  const locale = isLocale(first) ? first : defaultLocale;
+  const savedLocale = request.cookies.get('shiny_locale')?.value;
+  const acceptedLanguages = request.headers.get('accept-language') ?? '';
+  const browserLanguage = acceptedLanguages
+    .split(',')
+    .map((part) => part.split(';')[0]?.trim().toLowerCase())
+    .find((part) => part && /^(fr|en|ar)(-|$)/.test(part));
+  const browserLocale = browserLanguage?.slice(0, 2);
+  const detectedLocale = isLocale(savedLocale)
+    ? savedLocale
+    : isLocale(browserLocale)
+      ? browserLocale
+      : defaultLocale;
+  const locale = isLocale(first) ? first : detectedLocale;
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set('x-shiny-locale', locale);
 

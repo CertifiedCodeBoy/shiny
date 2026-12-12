@@ -6,6 +6,7 @@ import { createCustomerSchema, createProductOrder } from '@/lib/orders';
 import { defaultLocale, isLocale, localizedPath } from '@/lib/i18n/config';
 import { getDictionary } from '@/lib/i18n/dictionaries';
 import { prisma } from '@/lib/prisma';
+import { syncR2Catalog } from '@/lib/r2-catalog';
 
 export type DirectPurchaseState = {
   error?: string;
@@ -48,8 +49,9 @@ export async function placeDirectOrder(
     };
   }
 
+  const productIds = await syncR2Catalog();
   const product = await prisma.product.findFirst({
-    where: { slug, status: 'active' },
+    where: { id: { in: productIds }, slug, status: 'active' },
     select: { id: true },
   });
 

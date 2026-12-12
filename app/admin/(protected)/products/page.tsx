@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { prisma } from '@/lib/prisma';
 import { formatPrice } from '@/lib/shiny';
 import { getRequestI18n } from '@/lib/i18n/server';
+import { syncR2Catalog } from '@/lib/r2-catalog';
 
 const fieldClass =
   'h-10 border border-warm-300 bg-transparent px-2 text-sm dark:border-warm-700';
@@ -16,10 +17,10 @@ export default async function AdminProductsPage({
   const t = dict.admin.products;
   const c = dict.admin.common;
   const search = (query.q ?? '').trim();
-  const status = query.status === 'draft' || query.status === 'active'
-    ? query.status
-    : '';
+  const status =
+    query.status === 'draft' || query.status === 'active' ? query.status : '';
   const categoryId = query.categoryId ?? '';
+  const productIds = await syncR2Catalog();
 
   const [categories, products] = await Promise.all([
     prisma.category.findMany({
@@ -28,6 +29,7 @@ export default async function AdminProductsPage({
     }),
     prisma.product.findMany({
       where: {
+        id: { in: productIds },
         ...(status ? { status } : {}),
         ...(categoryId ? { categoryId } : {}),
         ...(search
@@ -61,12 +63,6 @@ export default async function AdminProductsPage({
         </div>
         <div className="flex flex-wrap gap-2">
           <Link
-            href="/admin/products/import"
-            className="inline-flex h-10 items-center border border-warm-300 px-4 text-xs uppercase tracking-[0.12em] text-warm-700 hover:border-warm-700 dark:border-warm-700 dark:text-warm-200 dark:hover:border-warm-400"
-          >
-            {t.import}
-          </Link>
-          <Link
             href="/admin/products/new"
             className="inline-flex h-10 items-center bg-primary-500 px-5 text-xs uppercase tracking-[0.12em] text-white hover:bg-primary-600"
           >
@@ -87,7 +83,11 @@ export default async function AdminProductsPage({
         </label>
         <label className="block text-[0.625rem] uppercase tracking-[0.12em] text-warm-500 dark:text-warm-400">
           {c.status}
-          <select name="status" defaultValue={status} className={`mt-1 block ${fieldClass}`}>
+          <select
+            name="status"
+            defaultValue={status}
+            className={`mt-1 block ${fieldClass}`}
+          >
             <option value="">{c.allStatuses}</option>
             <option value="active">{c.published}</option>
             <option value="draft">{c.draft}</option>
@@ -150,7 +150,7 @@ export default async function AdminProductsPage({
                 </td>
                 <td className="px-4 py-3">
                   {product.categoryId
-                    ? categoryName.get(product.categoryId) ?? product.category
+                    ? (categoryName.get(product.categoryId) ?? product.category)
                     : '—'}
                 </td>
                 <td className="px-4 py-3">{formatPrice(product.priceDzd)}</td>

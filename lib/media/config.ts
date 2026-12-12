@@ -1,3 +1,5 @@
+import { isProductImageUrl } from '@/lib/product-images';
+
 export const IMAGE_MAX_BYTES = 10 * 1024 * 1024;
 export const IMAGE_UPLOAD_MAX_BYTES = 4 * 1024 * 1024;
 export const IMAGE_COMPRESS_TARGET_BYTES = 1_750_000;
@@ -30,9 +32,7 @@ export const IMAGE_TYPE_BY_EXTENSION: Record<string, AllowedImageType> = {
   avif: 'image/avif',
 };
 
-export function isAllowedImageType(
-  value: string,
-): value is AllowedImageType {
+export function isAllowedImageType(value: string): value is AllowedImageType {
   return (ALLOWED_IMAGE_TYPES as readonly string[]).includes(value);
 }
 
@@ -41,18 +41,4 @@ export function imageTypeFromName(name: string) {
   return IMAGE_TYPE_BY_EXTENSION[extension] ?? null;
 }
 
-export function isManagedMediaUrl(value: string) {
-  if (value.startsWith('/uploads/')) {
-    return true;
-  }
-
-  try {
-    const url = new URL(value);
-    return (
-      url.protocol === 'https:' &&
-      url.hostname.endsWith('.public.blob.vercel-storage.com')
-    );
-  } catch {
-    return false;
-  }
-}
+export const isManagedMediaUrl = isProductImageUrl;

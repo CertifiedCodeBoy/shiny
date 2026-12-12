@@ -63,6 +63,8 @@ module.exports = () => {
       dirs: ['app', 'components', 'layouts', 'scripts'],
     },
     images: {
+      minimumCacheTTL: 2592000,
+      formats: ['image/avif', 'image/webp'],
       remotePatterns: [
         {
           protocol: 'https',
@@ -95,6 +97,11 @@ module.exports = () => {
           pathname: '**/*',
         },
       ],
+    },
+    turbopack: {
+      rules: {
+        '*.svg': { loaders: ['@svgr/webpack'], as: '*.js' },
+      },
     },
     async headers() {
       return [

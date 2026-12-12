@@ -766,136 +766,141 @@ async function main() {
   const stockFor = (category: string) =>
     jewelryCategories.has(category) ? 12 : 20;
 
-  for (const product of productSeed) {
-    const collectionId = collectionByCategory.get(product.category) ?? null;
-    const categoryId =
-      categoryIdBySlug.get(categorySlugByLegacyName[product.category] ?? '') ??
-      null;
-    const sku = `PRD-${product.slug.toUpperCase()}`;
-    const stock = stockFor(product.category);
+  // Real products come from R2. Demo records are opt-in for isolated previews.
+  if (process.env.SEED_DEMO_DATA === 'true') {
+    for (const product of productSeed) {
+      const collectionId = collectionByCategory.get(product.category) ?? null;
+      const categoryId =
+        categoryIdBySlug.get(
+          categorySlugByLegacyName[product.category] ?? '',
+        ) ?? null;
+      const sku = `PRD-${product.slug.toUpperCase()}`;
+      const stock = stockFor(product.category);
 
-    const record = await prisma.product.upsert({
-      where: { slug: product.slug },
-      update: {
-        name: product.name,
-        description: product.description,
-        details: product.details,
-        materials: product.materials,
-        category: product.category,
-        priceDzd: product.priceDzd,
-        stock,
-        status: 'active',
-        productType: 'SIMPLE',
-        sku,
-        categoryId,
-        collectionId,
+      const record = await prisma.product.upsert({
+        where: { slug: product.slug },
+        update: {
+          name: product.name,
+          description: product.description,
+          details: product.details,
+          materials: product.materials,
+          category: product.category,
+          priceDzd: product.priceDzd,
+          stock,
+          status: 'active',
+          productType: 'SIMPLE',
+          sku,
+          categoryId,
+          collectionId,
+        },
+        create: {
+          slug: product.slug,
+          name: product.name,
+          description: product.description,
+          details: product.details,
+          materials: product.materials,
+          category: product.category,
+          priceDzd: product.priceDzd,
+          stock,
+          status: 'active',
+          productType: 'SIMPLE',
+          sku,
+          categoryId,
+          collectionId,
+        },
+      });
+
+      await prisma.productImage.deleteMany({ where: { productId: record.id } });
+      await prisma.productImage.createMany({
+        data: product.images.map((url, index) => ({
+          productId: record.id,
+          url,
+          alt: `${product.name} image ${index + 1}`,
+          sortOrder: index,
+        })),
+      });
+    }
+
+    const bundleSeed = [
+      {
+        slug: 'signature-gold-trio',
+        name: 'Trio doré Signature',
+        category: 'Coffrets bijoux',
+        categorySlug: 'jewelry-sets-bundles',
+        description:
+          'Un coffret réunissant trois pièces dorées choisies pour se porter ensemble ou séparément.',
+        details:
+          "Bague Eternal Solis, collier Pearl Whisper et boucles d'oreilles Bluebell réunis dans un seul coffret.",
+        materials: 'Acier inoxydable doré, perles et pierres synthétiques.',
+        images: [
+          'https://images.pexels.com/photos/34529440/pexels-photo-34529440.jpeg?auto=compress&cs=tinysrgb&w=1200',
+        ],
+        components: [
+          { slug: 'eternal-solis-ring', quantity: 1 },
+          { slug: 'pearl-whisper-necklace', quantity: 1 },
+          { slug: 'bluebell-drop-earrings', quantity: 1 },
+        ],
       },
-      create: {
-        slug: product.slug,
-        name: product.name,
-        description: product.description,
-        details: product.details,
-        materials: product.materials,
-        category: product.category,
-        priceDzd: product.priceDzd,
-        stock,
-        status: 'active',
-        productType: 'SIMPLE',
-        sku,
-        categoryId,
-        collectionId,
-      },
-    });
+    ];
 
-    await prisma.productImage.deleteMany({ where: { productId: record.id } });
-    await prisma.productImage.createMany({
-      data: product.images.map((url, index) => ({
-        productId: record.id,
-        url,
-        alt: `${product.name} image ${index + 1}`,
-        sortOrder: index,
-      })),
-    });
-  }
+    for (const bundle of bundleSeed) {
+      const bundleCategoryId =
+        categoryIdBySlug.get(bundle.categorySlug) ?? null;
+      const componentRecords = await prisma.product.findMany({
+        where: { slug: { in: bundle.components.map((item) => item.slug) } },
+        select: { id: true, slug: true, priceDzd: true },
+      });
+      const componentById = new Map(
+        componentRecords.map((record) => [record.slug, record]),
+      );
+      const priceDzd = bundle.components.reduce(
+        (total, item) =>
+          total + (componentById.get(item.slug)?.priceDzd ?? 0) * item.quantity,
+        0,
+      );
+      const sku = `PRD-${bundle.slug.toUpperCase()}`;
 
-  const bundleSeed = [
-    {
-      slug: 'signature-gold-trio',
-      name: 'Trio doré Signature',
-      category: 'Coffrets bijoux',
-      categorySlug: 'jewelry-sets-bundles',
-      description:
-        'Un coffret réunissant trois pièces dorées choisies pour se porter ensemble ou séparément.',
-      details:
-        "Bague Eternal Solis, collier Pearl Whisper et boucles d'oreilles Bluebell réunis dans un seul coffret.",
-      materials: 'Acier inoxydable doré, perles et pierres synthétiques.',
-      images: [
-        'https://images.pexels.com/photos/34529440/pexels-photo-34529440.jpeg?auto=compress&cs=tinysrgb&w=1200',
-      ],
-      components: [
-        { slug: 'eternal-solis-ring', quantity: 1 },
-        { slug: 'pearl-whisper-necklace', quantity: 1 },
-        { slug: 'bluebell-drop-earrings', quantity: 1 },
-      ],
-    },
-  ];
+      const record = await prisma.product.upsert({
+        where: { slug: bundle.slug },
+        update: {
+          name: bundle.name,
+          description: bundle.description,
+          details: bundle.details,
+          materials: bundle.materials,
+          category: bundle.category,
+          priceDzd,
+          stock: 12,
+          status: 'active',
+          productType: 'SIMPLE',
+          sku,
+          categoryId: bundleCategoryId,
+        },
+        create: {
+          slug: bundle.slug,
+          name: bundle.name,
+          description: bundle.description,
+          details: bundle.details,
+          materials: bundle.materials,
+          category: bundle.category,
+          priceDzd,
+          stock: 12,
+          status: 'active',
+          productType: 'SIMPLE',
+          sku,
+          categoryId: bundleCategoryId,
+        },
+      });
 
-  for (const bundle of bundleSeed) {
-    const bundleCategoryId = categoryIdBySlug.get(bundle.categorySlug) ?? null;
-    const componentRecords = await prisma.product.findMany({
-      where: { slug: { in: bundle.components.map((item) => item.slug) } },
-      select: { id: true, slug: true, priceDzd: true },
-    });
-    const componentById = new Map(
-      componentRecords.map((record) => [record.slug, record]),
-    );
-    const priceDzd = bundle.components.reduce(
-      (total, item) =>
-        total + (componentById.get(item.slug)?.priceDzd ?? 0) * item.quantity,
-      0,
-    );
-    const sku = `PRD-${bundle.slug.toUpperCase()}`;
-
-    const record = await prisma.product.upsert({
-      where: { slug: bundle.slug },
-      update: {
-        name: bundle.name,
-        description: bundle.description,
-        details: bundle.details,
-        materials: bundle.materials,
-        category: bundle.category,
-        priceDzd,
-        stock: 12,
-        status: 'active',
-        productType: 'SIMPLE',
-        sku,
-        categoryId: bundleCategoryId,
-      },
-      create: {
-        slug: bundle.slug,
-        name: bundle.name,
-        description: bundle.description,
-        details: bundle.details,
-        materials: bundle.materials,
-        category: bundle.category,
-        priceDzd,
-        stock: 12,
-        status: 'active',
-        productType: 'SIMPLE',
-        sku,
-        categoryId: bundleCategoryId,
-      },
-    });
-
-    await prisma.productImage.deleteMany({ where: { productId: record.id } });
-    await prisma.productImage.createMany({
-      data: bundle.images.map((url, index) => ({
-        productId: record.id,
-        url,
-        alt: `${bundle.name} image ${index + 1}`,
-        sortOrder: index,
-      })),
-    });
+      await prisma.productImage.deleteMany({ where: { productId: record.id } });
+      await prisma.productImage.createMany({
+        data: bundle.images.map((url, index) => ({
+          productId: record.id,
+          url,
+          alt: `${bundle.name} image ${index + 1}`,
+          sortOrder: index,
+        })),
+      });
+    }
   }
 
   const adminEmail = process.env.ADMIN_EMAIL ?? 'shiny-admin';
@@ -1041,67 +1046,72 @@ async function main() {
     },
   ] as const;
 
-  for (const order of orderSeed) {
-    const existing = await prisma.order.findUnique({
-      where: { reference: order.reference },
-    });
-    if (existing) {
-      continue;
-    }
-
-    const lines: SeedOrderLine[] = [];
-    for (const item of order.items) {
-      const product = await prisma.product.findUnique({
-        where: { slug: item.productSlug },
-        include: { images: { orderBy: { sortOrder: 'asc' } } },
+  if (process.env.SEED_DEMO_DATA === 'true') {
+    for (const order of orderSeed) {
+      const existing = await prisma.order.findUnique({
+        where: { reference: order.reference },
       });
-      if (!product) {
+      if (existing) {
         continue;
       }
-      const lineTotalDzd = product.priceDzd * item.quantity;
-      lines.push({
-        productId: product.id,
-        productName: product.name,
-        productSlug: product.slug,
-        image: product.images[0]?.url ?? null,
-        metal: item.metal,
-        size: item.size,
-        unitPriceDzd: product.priceDzd,
-        quantity: item.quantity,
-        lineTotalDzd,
+
+      const lines: SeedOrderLine[] = [];
+      for (const item of order.items) {
+        const product = await prisma.product.findUnique({
+          where: { slug: item.productSlug },
+          include: { images: { orderBy: { sortOrder: 'asc' } } },
+        });
+        if (!product) {
+          continue;
+        }
+        const lineTotalDzd = product.priceDzd * item.quantity;
+        lines.push({
+          productId: product.id,
+          productName: product.name,
+          productSlug: product.slug,
+          image: product.images[0]?.url ?? null,
+          metal: item.metal,
+          size: item.size,
+          unitPriceDzd: product.priceDzd,
+          quantity: item.quantity,
+          lineTotalDzd,
+        });
+      }
+
+      if (lines.length === 0) {
+        continue;
+      }
+
+      const subtotalDzd = lines.reduce(
+        (sum, line) => sum + line.lineTotalDzd,
+        0,
+      );
+      const deliveryDzd = deliveryFees[order.wilaya] ?? 500;
+
+      await prisma.order.create({
+        data: {
+          reference: order.reference,
+          token: crypto.randomUUID(),
+          status: order.status,
+          customerName: order.customerName,
+          customerPhone: order.customerPhone,
+          customerEmail: order.customerEmail,
+          wilaya: order.wilaya,
+          commune: order.commune,
+          address: order.address,
+          notes: order.notes,
+          subtotalDzd,
+          deliveryDzd,
+          totalDzd: subtotalDzd + deliveryDzd,
+          createdAt: new Date(Date.now() - order.daysAgo * 24 * 60 * 60 * 1000),
+          items: { create: lines },
+        },
       });
     }
-
-    if (lines.length === 0) {
-      continue;
-    }
-
-    const subtotalDzd = lines.reduce((sum, line) => sum + line.lineTotalDzd, 0);
-    const deliveryDzd = deliveryFees[order.wilaya] ?? 500;
-
-    await prisma.order.create({
-      data: {
-        reference: order.reference,
-        token: crypto.randomUUID(),
-        status: order.status,
-        customerName: order.customerName,
-        customerPhone: order.customerPhone,
-        customerEmail: order.customerEmail,
-        wilaya: order.wilaya,
-        commune: order.commune,
-        address: order.address,
-        notes: order.notes,
-        subtotalDzd,
-        deliveryDzd,
-        totalDzd: subtotalDzd + deliveryDzd,
-        createdAt: new Date(Date.now() - order.daysAgo * 24 * 60 * 60 * 1000),
-        items: { create: lines },
-      },
-    });
   }
 
   console.log(
-    `Seed complete: ${productSeed.length} products, ${collectionSeed.length} collections, ${orderSeed.length} demo orders.`,
+    'Seed complete: administrator, categories, collections, and delivery settings.',
   );
 }
 

@@ -358,7 +358,7 @@ export const en = {
       categoryOptional: 'Category (optional)',
       subcategoryOptional: 'Subcategory (optional)',
       collectionOptional: 'Collection (optional)',
-      help: "Products with no category are placed in Autres. If you choose a top-level category without a subcategory, the product is placed in that category's Autres subcategory. Collections are available only for jewellery categories.",
+      help: 'Leave category and collection empty when they do not apply. Collections are available only for jewellery categories.',
     },
     copyLink: {
       copy: 'Copy direct purchase link',
@@ -441,7 +441,8 @@ export const en = {
         'Import many products from a CSV or Excel file. Preview every row before confirming. Required columns are product name, price and stock.',
       back: 'Products',
       uploadTitle: 'Upload file',
-      uploadHintBefore: 'Use the template columns exactly. Image filenames become',
+      uploadHintBefore:
+        'Use the template columns exactly. Image filenames become',
       uploadHintAfter:
         'paths. Full URLs and paths beginning with / are also accepted.',
       fileLabel: 'CSV or Excel file',
@@ -494,11 +495,11 @@ export const en = {
       moveEarlier: 'Move image earlier',
       moveLater: 'Move image later',
       remove: 'Remove image',
-      empty: 'No images yet. Drafts can be saved without images.',
+      empty: 'No images yet. Upload at least one image to save the product.',
       keepOpen: 'Keep this page open while images finish uploading.',
       waitUpload: 'Wait for the images to finish uploading before saving.',
       notConfigured:
-        'Image uploads are not configured. Add BLOB_READ_WRITE_TOKEN to enable uploads.',
+        'Image uploads are not configured. Add the R2 bucket credentials to enable uploads.',
       maxReached: 'You can add up to {count} images per product.',
       onlyMoreOne: 'Only {count} more image can be added.',
       onlyMoreMany: 'Only {count} more images can be added.',

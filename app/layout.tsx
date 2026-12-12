@@ -1,5 +1,6 @@
 import { siteConfig } from '@/data/config/site.settings';
 import { ThemeProviders } from './theme-providers';
+import { StoreUiProvider } from '@/components/shiny/StoreUiState';
 import { Metadata } from 'next';
 import { getDirection } from '@/lib/i18n/config';
 import { getRequestLocale } from '@/lib/i18n/server';
@@ -104,11 +105,13 @@ export default async function RootLayout({
 
       <body className="flex min-h-screen flex-col bg-warm-50 text-warm-900 antialiased dark:bg-warm-950 dark:text-warm-100">
         <ThemeProviders>
-          <div className="flex w-full flex-col items-center font-sans">
-            <main className="mb-auto flex w-full flex-col items-center">
-              {children}
-            </main>
-          </div>
+          <StoreUiProvider>
+            <div className="flex w-full flex-col items-center font-sans">
+              <main className="mb-auto flex w-full flex-col items-center">
+                {children}
+              </main>
+            </div>
+          </StoreUiProvider>
         </ThemeProviders>
       </body>
     </html>

@@ -365,13 +365,15 @@ export const fr: Dictionary = {
       signIn: 'Se connecter',
       signingIn: 'Connexion…',
       devSignIn: 'Connexion directe (dev)',
-      devNote: 'Développement uniquement — utilise ADMIN_EMAIL / ADMIN_PASSWORD',
+      devNote:
+        'Développement uniquement — utilise ADMIN_EMAIL / ADMIN_PASSWORD',
       returnToStore: 'Retour à la boutique',
       errorUsername: "Saisissez votre nom d'utilisateur.",
       errorPassword: 'Saisissez votre mot de passe.',
       errorInvalid: 'Identifiants invalides.',
       errorIncorrect: "L'e-mail ou le mot de passe est incorrect.",
-      errorDevDisabled: 'La connexion développeur est désactivée en production.',
+      errorDevDisabled:
+        'La connexion développeur est désactivée en production.',
       errorDevConfig:
         'ADMIN_EMAIL et ADMIN_PASSWORD doivent être définis pour la connexion développeur.',
       errorDevMismatch:
@@ -473,7 +475,7 @@ export const fr: Dictionary = {
       categoryOptional: 'Catégorie (facultatif)',
       subcategoryOptional: 'Sous-catégorie (facultatif)',
       collectionOptional: 'Collection (facultatif)',
-      help: "Les produits sans catégorie sont placés dans Autres. Si vous choisissez une catégorie de premier niveau sans sous-catégorie, le produit est placé dans la sous-catégorie Autres de cette catégorie. Les collections ne sont disponibles que pour les catégories de bijoux.",
+      help: 'Laissez la catégorie et la collection vides si elles ne s’appliquent pas. Les collections sont réservées aux catégories de bijoux.',
     },
     copyLink: {
       copy: "Copier le lien d'achat direct",
@@ -518,8 +520,7 @@ export const fr: Dictionary = {
       customer: 'Client',
       notes: 'Remarques',
       updateStatus: 'Mettre à jour le statut',
-      cancelNote:
-        'Annuler une commande remet en stock chaque article.',
+      cancelNote: 'Annuler une commande remet en stock chaque article.',
       saveStatus: 'Enregistrer le statut',
       items: 'Articles',
       subtotal: 'Sous-total',
@@ -614,16 +615,18 @@ export const fr: Dictionary = {
       moveEarlier: 'Déplacer l’image avant',
       moveLater: 'Déplacer l’image après',
       remove: 'Supprimer l’image',
-      empty: 'Aucune image. Les brouillons peuvent être enregistrés sans image.',
+      empty:
+        'Aucune image. Téléversez au moins une image pour enregistrer le produit.',
       keepOpen:
         'Gardez cette page ouverte pendant le téléversement des images.',
       waitUpload:
         'Attendez la fin du téléversement des images avant d’enregistrer.',
       notConfigured:
-        'Le téléversement d’images n’est pas configuré. Ajoutez BLOB_READ_WRITE_TOKEN pour l’activer.',
+        'Le téléversement d’images n’est pas configuré. Ajoutez les identifiants du bucket R2 pour l’activer.',
       maxReached: 'Vous pouvez ajouter jusqu’à {count} images par produit.',
       onlyMoreOne: 'Seule {count} image supplémentaire peut être ajoutée.',
-      onlyMoreMany: 'Seules {count} images supplémentaires peuvent être ajoutées.',
+      onlyMoreMany:
+        'Seules {count} images supplémentaires peuvent être ajoutées.',
       useTypes: 'Utilisez des images JPEG, PNG, WebP ou AVIF.',
       errorDefault: 'L’image n’a pas pu être téléversée.',
       defaultName: 'Image',

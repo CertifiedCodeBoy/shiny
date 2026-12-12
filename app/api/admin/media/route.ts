@@ -42,9 +42,12 @@ export async function POST(request: Request) {
   const file = formData.get('file');
 
   if (!(file instanceof File) || file.size === 0) {
-    return NextResponse.json({ error: 'Choose an image to upload.' }, {
-      status: 400,
-    });
+    return NextResponse.json(
+      { error: 'Choose an image to upload.' },
+      {
+        status: 400,
+      },
+    );
   }
   if (file.size > IMAGE_UPLOAD_MAX_BYTES) {
     return NextResponse.json(
@@ -62,14 +65,8 @@ export async function POST(request: Request) {
     );
   }
 
-  const now = new Date();
   const extension = IMAGE_EXTENSION_BY_TYPE[detectedType];
-  const key = [
-    'products',
-    String(now.getUTCFullYear()),
-    String(now.getUTCMonth() + 1).padStart(2, '0'),
-    `${crypto.randomUUID()}.${extension}`,
-  ].join('/');
+  const key = `photos/${crypto.randomUUID()}.${extension}`;
 
   try {
     const result = await storeImage({
@@ -87,7 +84,9 @@ export async function POST(request: Request) {
     return NextResponse.json(
       {
         error:
-          error instanceof Error ? error.message : 'The image could not be uploaded.',
+          error instanceof Error
+            ? error.message
+            : 'The image could not be uploaded.',
       },
       { status: 500 },
     );

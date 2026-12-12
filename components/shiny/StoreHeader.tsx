@@ -10,6 +10,7 @@ import { LocaleLink } from './LocaleLink';
 import { useI18n } from './I18nProvider';
 import { iconButton } from '@/lib/shiny';
 import { cn } from '@/lib/utils';
+import { isOthersCategorySlug } from '@/lib/categories';
 
 export function StoreHeader({
   categories,
@@ -20,12 +21,15 @@ export function StoreHeader({
   onSearch: () => void;
   onOpenMobileNav: () => void;
 }) {
-  const { dict } = useI18n();
+  const { dict, locale } = useI18n();
   const { itemCount, openCart } = useCart();
 
   const navItems = [
     ...categories.map((category) => ({
-      label: category.name,
+      label:
+        locale === 'ar' && isOthersCategorySlug(category.slug)
+          ? 'أخرى'
+          : category.name,
       href: `/store/collections/${category.slug}`,
     })),
     { label: dict.nav.about, href: '/store#about' },

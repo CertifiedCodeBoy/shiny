@@ -7,6 +7,7 @@ import { ProductImageUploader } from '@/components/admin/ProductImageUploader';
 import { CopyBuyLink } from '@/components/admin/CopyBuyLink';
 import { getMediaUploadMode } from '@/lib/media/storage';
 import { getRequestI18n } from '@/lib/i18n/server';
+import { syncR2Catalog } from '@/lib/r2-catalog';
 
 const fieldClass =
   'mt-1 h-10 w-full border border-warm-300 bg-transparent px-2 text-sm dark:border-warm-700';
@@ -19,6 +20,8 @@ export default async function AdminProductEditPage({
   searchParams: Promise<{ saved?: string; error?: string }>;
 }) {
   const { id } = await params;
+  const productIds = await syncR2Catalog();
+  if (!productIds.includes(id)) notFound();
   const query = await searchParams;
   const { dict } = await getRequestI18n();
   const t = dict.admin.productForm;

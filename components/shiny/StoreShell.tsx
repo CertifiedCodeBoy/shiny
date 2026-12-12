@@ -1,6 +1,5 @@
 'use client';
 
-import { useState } from 'react';
 import type { CategoryNode, Product } from '@/data/shiny/types';
 import { StoreHeader } from './StoreHeader';
 import { StoreFooter } from './StoreFooter';
@@ -8,6 +7,7 @@ import { CartDrawer } from './CartDrawer';
 import { InformationDrawer } from './InformationDrawer';
 import { MobileNavigationDrawer } from './MobileNavigationDrawer';
 import { SearchOverlay } from './SearchOverlay';
+import { useStoreUi } from './StoreUiState';
 
 export function StoreShell({
   children,
@@ -18,10 +18,16 @@ export function StoreShell({
   categories: CategoryNode[];
   products: Product[];
 }) {
-  const [infoOpen, setInfoOpen] = useState(false);
-  const [infoId, setInfoId] = useState('FAQ');
-  const [mobileNavOpen, setMobileNavOpen] = useState(false);
-  const [searchOpen, setSearchOpen] = useState(false);
+  const {
+    infoOpen,
+    setInfoOpen,
+    infoId,
+    setInfoId,
+    mobileNavOpen,
+    setMobileNavOpen,
+    searchOpen,
+    setSearchOpen,
+  } = useStoreUi();
 
   const openInfo = (id: string) => {
     setInfoId(id);

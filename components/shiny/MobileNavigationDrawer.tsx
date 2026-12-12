@@ -3,7 +3,7 @@
 import { X } from 'lucide-react';
 import { ThemeSwitch } from '@/components/shared/ThemeSwitch';
 import type { CategoryNode } from '@/data/shiny/types';
-import { categoryNavLabel } from '@/lib/categories';
+import { categoryNavLabel, isOthersCategorySlug } from '@/lib/categories';
 import { DrawerShell } from './DrawerShell';
 import { BrandWordmark } from './BrandWordmark';
 import { LanguageSwitcher } from './LanguageSwitcher';
@@ -21,16 +21,18 @@ export function MobileNavigationDrawer({
   categories: CategoryNode[];
   onInfo: (infoId: string) => void;
 }) {
-  const { dict } = useI18n();
+  const { dict, locale } = useI18n();
 
   const categoryLinks: { slug: string; name: string }[] = [];
   const collectCategories = (nodes: CategoryNode[], parentName?: string) => {
     for (const node of nodes) {
+      const name =
+        locale === 'ar' && isOthersCategorySlug(node.slug) ? 'أخرى' : node.name;
       categoryLinks.push({
         slug: node.slug,
-        name: categoryNavLabel(node.name, node.slug, parentName),
+        name: categoryNavLabel(name, node.slug, parentName),
       });
-      collectCategories(node.children, node.name);
+      collectCategories(node.children, name);
     }
   };
   collectCategories(categories);
@@ -64,7 +66,7 @@ export function MobileNavigationDrawer({
           <BrandWordmark className="text-2xl" />
         </LocaleLink>
         <div className="flex items-center gap-1">
-          <LanguageSwitcher />
+          <LanguageSwitcher onLanguageChange={onClose} />
           <ThemeSwitch />
           <button
             type="button"

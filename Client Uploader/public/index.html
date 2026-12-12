@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shiny · Product Uploader</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <main class="shell">
+    <header><div class="wordmark">Shiny</div><span>PRODUCT UPLOADER</span></header>
+    <section class="intro"><h1>Add products</h1><p>Upload photos, enter the price, and save each product.</p></section>
+    <div id="access-error" hidden>This upload link is invalid. Ask for a new link.</div>
+    <div id="app" hidden>
+      <nav aria-label="Uploader tabs"><button id="products-tab" class="tab active" type="button">Products</button><button id="delivery-tab" class="tab" type="button">Livraison prices</button></nav>
+      <section id="products-panel" class="panel">
+        <div id="success" class="success" role="status" hidden></div>
+        <form id="product-form">
+          <div class="fields">
+            <label>Product name<input id="name" name="name" maxlength="120" required autocomplete="off" placeholder="Product name"></label>
+            <label>Price <span>DZD</span><input id="price" name="price" type="number" min="0" step="1" required inputmode="numeric" placeholder="0"></label>
+          </div>
+          <div class="photos-title">Product photos <span id="photo-count">0 photos</span></div>
+          <p class="hint">Add several photos. The first one appears first in the store.</p>
+          <label class="upload-zone">Add photos<input id="photos" type="file" accept="image/jpeg,image/png,image/webp" multiple></label>
+          <div id="photo-list" class="photo-list"></div>
+          <button id="save-product" class="primary" type="submit">Save product</button>
+        </form>
+      </section>
+      <section id="delivery-panel" class="panel" hidden><h2>Delivery by wilaya</h2><p class="hint">Enter each price in DZD, then save the list.</p><form id="delivery-form"><div id="delivery-list" class="delivery-list"></div><div class="delivery-action"><button id="save-delivery" class="primary" type="submit">Save delivery prices</button></div></form></section>
+      <section class="recent"><h2>Recently added</h2><div id="recent-list"></div></section>
+    </div>
+  </main>
+</body>
+</html>

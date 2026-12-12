@@ -5,6 +5,7 @@ import type {
   Product,
 } from '@/data/shiny/types';
 import { prisma } from './prisma';
+import { syncR2Catalog } from './r2-catalog';
 import { isOthersCategorySlug, OTHERS_CATEGORY_SLUG } from './categories';
 
 type CategoryRelation = {
@@ -108,14 +109,15 @@ export function toProduct(record: DbProduct): Product {
     description: record.description,
     details: record.details,
     materials: record.materials,
-    images: images.length > 0 ? images : ['/images/shiny/p1.jpg'],
+    images,
     stock: Math.max(0, record.stock),
   };
 }
 
 export async function getProducts(): Promise<Product[]> {
+  const ids = await syncR2Catalog();
   const products = await prisma.product.findMany({
-    where: { status: 'active' },
+    where: { id: { in: ids }, status: 'active' },
     include: productInclude,
     orderBy: { createdAt: 'asc' },
   });
@@ -123,11 +125,14 @@ export async function getProducts(): Promise<Product[]> {
 }
 
 export async function getProductBySlug(slug: string): Promise<Product | null> {
+  const ids = await syncR2Catalog();
   const product = await prisma.product.findUnique({
     where: { slug },
     include: productInclude,
   });
-  return product && product.status === 'active' ? toProduct(product) : null;
+  return product && ids.includes(product.id) && product.status === 'active'
+    ? toProduct(product)
+    : null;
 }
 
 export async function getCollections(): Promise<Collection[]> {
@@ -232,7 +237,15 @@ export async function getCategoryTree(
     ) {
       return null;
     }
-    return { ...node, children };
+    return {
+      ...node,
+      image:
+        isOthersCategorySlug(node.slug) && !node.parentId
+          ? (products.find((product) => !product.categoryId)?.images[0] ??
+            node.image)
+          : node.image,
+      children,
+    };
   };
 
   return roots

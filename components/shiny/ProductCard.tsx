@@ -28,7 +28,8 @@ export function ProductCard({
             src={product.images[0]}
             alt={product.name}
             fill
-            unoptimized
+            placeholder="blur"
+            blurDataURL="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cfilter id='b'%3E%3CfeGaussianBlur stdDeviation='2'/%3E%3C/filter%3E%3Cpath fill='%23e8ded7' filter='url(%23b)' d='M0 0h8v8H0z'/%3E%3C/svg%3E"
             sizes="(min-width: 1024px) 25vw, 50vw"
             className="object-cover transition-all duration-500 group-hover:scale-105 group-hover:opacity-0"
           />
@@ -37,7 +38,7 @@ export function ProductCard({
             alt=""
             aria-hidden="true"
             fill
-            unoptimized
+            loading="lazy"
             sizes="(min-width: 1024px) 25vw, 50vw"
             className="object-cover opacity-0 transition-all duration-500 group-hover:scale-105 group-hover:opacity-100"
           />

@@ -50,7 +50,10 @@ export function DrawerShell({
 
   return (
     <div
-      className={cn('fixed inset-0 z-[100]', !open && 'pointer-events-none')}
+      className={cn(
+        'fixed inset-0 z-[100]',
+        !open && 'invisible pointer-events-none',
+      )}
       aria-hidden={!open}
     >
       <div

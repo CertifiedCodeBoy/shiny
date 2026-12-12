@@ -80,8 +80,8 @@ export function SearchOverlay({
                   src={product.images[0]}
                   alt=""
                   fill
-                  unoptimized
                   sizes="56px"
+                  loading="lazy"
                   className="object-cover"
                 />
               </span>

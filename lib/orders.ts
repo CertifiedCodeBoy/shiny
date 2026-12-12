@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { prisma } from './prisma';
 import { getDeliveryFeeDzd } from './pricing';
 import { wilayas } from '@/data/shiny/wilayas';
+import { syncR2Catalog } from './r2-catalog';
 
 export type OrderCustomer = {
   customerName: string;
@@ -84,6 +85,10 @@ export async function createProductOrder(
     );
   }
   const productIds = Array.from(totals.keys());
+  const liveProductIds = await syncR2Catalog();
+  if (productIds.some((id) => !liveProductIds.includes(id))) {
+    return { error: errors.productUnavailable };
+  }
 
   if (productIds.length === 0) {
     return { error: errors.productUnavailable };

@@ -1,6 +1,5 @@
 import Image from 'next/image';
 import type { CategoryNode, Product } from '@/data/shiny/types';
-import { featuredCollectionImage } from '@/data/shiny/collections';
 import { primaryButton } from '@/lib/shiny';
 import { getRequestI18n } from '@/lib/i18n/server';
 import { HeroSection } from './HeroSection';
@@ -36,7 +35,11 @@ export async function HomeView({
         products={firstShowcase}
       />
 
-      <CollectionGrid categories={categories} othersCta={dict.home.othersCta} />
+      <CollectionGrid
+        categories={categories}
+        products={products}
+        othersCta={dict.home.othersCta}
+      />
 
       <EditorialBanner />
 
@@ -53,14 +56,17 @@ export async function HomeView({
         <div className="mx-auto w-full max-w-[1600px] px-4 sm:px-6 lg:px-8 xl:px-12">
           <div className="grid gap-4 sm:gap-5 lg:grid-cols-2">
             <div className="relative min-h-[26rem] overflow-hidden bg-warm-100 dark:bg-warm-800 sm:min-h-[32rem] lg:min-h-0 lg:h-full">
-              <Image
-                src={featuredCollectionImage}
-                alt={dict.meta.collectionsTitle}
-                fill
-                unoptimized
-                sizes="(min-width: 1024px) 50vw, 100vw"
-                className="object-cover object-center"
-              />
+              {products[0]?.images[0] ? (
+                <Image
+                  src={products[0].images[0]}
+                  alt={products[0].name}
+                  fill
+                  sizes="(min-width: 1024px) 50vw, 100vw"
+                  placeholder="blur"
+                  blurDataURL="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cfilter id='b'%3E%3CfeGaussianBlur stdDeviation='2'/%3E%3C/filter%3E%3Cpath fill='%23e8ded7' filter='url(%23b)' d='M0 0h8v8H0z'/%3E%3C/svg%3E"
+                  className="object-cover object-center"
+                />
+              ) : null}
               <div className="absolute inset-0 bg-gradient-to-t from-warm-950/35 via-transparent to-transparent" />
             </div>
 

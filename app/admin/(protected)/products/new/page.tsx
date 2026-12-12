@@ -73,9 +73,8 @@ export default async function AdminProductCreatePage({
               name="stock"
               type="number"
               min={0}
-              defaultValue={10}
+              placeholder="10"
               className={fieldClass}
-              required
             />
           </label>
           <label className="block text-xs uppercase tracking-[0.1em] text-warm-600 dark:text-warm-300">

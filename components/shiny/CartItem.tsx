@@ -26,8 +26,8 @@ export function CartItem({
           src={line.image}
           alt={line.name}
           fill
-          unoptimized
           sizes="96px"
+          loading="lazy"
           className="object-cover"
         />
       </div>

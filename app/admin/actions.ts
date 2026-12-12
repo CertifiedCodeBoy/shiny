@@ -4,13 +4,15 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { destroyAdminSession, requireAdmin } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
-import {
-  isJewelryCategoryPath,
-  OTHERS_CATEGORY_NAME,
-  OTHERS_CATEGORY_SLUG,
-} from '@/lib/categories';
+import { isJewelryCategoryPath } from '@/lib/categories';
 import { IMAGE_MAX_PER_PRODUCT, isManagedMediaUrl } from '@/lib/media/config';
 import { deleteManagedImage } from '@/lib/media/storage';
+import {
+  getR2Product,
+  photoKeyFromUrl,
+  saveR2Product,
+} from '@/lib/r2-products';
+import type { R2Product } from '@/lib/r2-products';
 import { wilayas } from '@/data/shiny/wilayas';
 
 function parseList(value: FormDataEntryValue | null, fallback: string[]) {
@@ -74,13 +76,7 @@ async function resolveCategory(formData: FormData) {
   const fallback = String(formData.get('category') ?? '').trim();
 
   if (!categoryId) {
-    const others = await prisma.category.findUnique({
-      where: { slug: OTHERS_CATEGORY_SLUG },
-    });
-    return {
-      category: others?.name ?? OTHERS_CATEGORY_NAME,
-      categoryId: others?.id ?? null,
-    };
+    return { category: '', categoryId: null };
   }
 
   const category = await prisma.category.findUnique({
@@ -88,16 +84,6 @@ async function resolveCategory(formData: FormData) {
   });
   if (!category) {
     return { category: fallback, categoryId: null };
-  }
-
-  if (!category.parentId) {
-    const othersChild = await prisma.category.findFirst({
-      where: { parentId: category.id, name: OTHERS_CATEGORY_NAME },
-      orderBy: { sortOrder: 'asc' },
-    });
-    if (othersChild) {
-      return { category: othersChild.name, categoryId: othersChild.id };
-    }
   }
 
   return {
@@ -152,6 +138,66 @@ async function resolveCollectionId(
   return isJewelryCategoryPath(categoryId, categories) ? collectionId : null;
 }
 
+async function r2ProductFromForm(input: {
+  id: string;
+  name: string;
+  priceDzd: number;
+  stock: number;
+  status: string;
+  slug: string;
+  requestedSlug: string;
+  sku: string | null;
+  categoryId: string | null;
+  collectionId: string | null;
+  description: string;
+  details: string;
+  materials: string;
+  imageUrls: string[];
+  previous?: R2Product | null;
+}) {
+  const [category, collection] = await Promise.all([
+    input.categoryId
+      ? prisma.category.findUnique({
+          where: { id: input.categoryId },
+          select: { slug: true },
+        })
+      : null,
+    input.collectionId
+      ? prisma.collection.findUnique({
+          where: { id: input.collectionId },
+          select: { slug: true },
+        })
+      : null,
+  ]);
+  const images = input.imageUrls.map(photoKeyFromUrl);
+  if (!images.length || images.some((image) => !image)) {
+    throw new Error('Upload at least one R2 photo before saving.');
+  }
+  const product: R2Product = {
+    id: input.id,
+    name: input.name,
+    priceDzd: input.priceDzd,
+    images: images as string[],
+    createdAt: input.previous?.createdAt ?? new Date().toISOString(),
+  };
+  const defaultSlug = `${slugify(input.name)}-${input.id.slice(0, 8)}`;
+  if (
+    input.previous?.slug ||
+    (input.requestedSlug && input.slug !== defaultSlug)
+  )
+    product.slug = input.slug;
+  if (input.sku) product.sku = input.sku;
+  if (input.previous?.stock !== undefined || input.stock !== 10)
+    product.stock = input.stock;
+  if (input.status === 'draft') product.status = 'draft';
+  if (category) product.categorySlug = category.slug;
+  if (collection) product.collectionSlug = collection.slug;
+  if (input.description) product.description = input.description;
+  if (input.details) product.details = input.details;
+  if (input.materials) product.materials = input.materials;
+  return product;
+}
+
 function buildImagePlan(
   inputs: ImageInput[],
   existingImages: { id: string; url: string; alt: string | null }[],
@@ -160,8 +206,12 @@ function buildImagePlan(
   const existingById = new Map(
     existingImages.map((image) => [image.id, image]),
   );
-  const kept: { id: string; url: string; alt: string | null; sortOrder: number }[] =
-    [];
+  const kept: {
+    id: string;
+    url: string;
+    alt: string | null;
+    sortOrder: number;
+  }[] = [];
   const created: { url: string; alt: string; sortOrder: number }[] = [];
 
   inputs.forEach((input, index) => {
@@ -209,7 +259,8 @@ export async function createProductAction(formData: FormData) {
   const name = String(formData.get('name') ?? '').trim();
   const requestedSlug = String(formData.get('slug') ?? '').trim();
   const priceDzd = Number(formData.get('priceDzd'));
-  const stock = Math.max(0, Math.round(Number(formData.get('stock') ?? 0)));
+  const stockInput = String(formData.get('stock') ?? '').trim();
+  const stock = stockInput ? Number(stockInput) : 10;
   const status = String(formData.get('status') ?? 'active');
   const description = String(formData.get('description') ?? '').trim();
   const details = String(formData.get('details') ?? '').trim();
@@ -219,7 +270,13 @@ export async function createProductAction(formData: FormData) {
   const images = parseImageInputs(formData) ?? [];
   const requestedSku = String(formData.get('sku') ?? '').trim();
 
-  if (!name || !Number.isFinite(priceDzd) || !Number.isFinite(stock)) {
+  if (
+    !name ||
+    !Number.isInteger(priceDzd) ||
+    priceDzd < 0 ||
+    !Number.isInteger(stock) ||
+    stock < 0
+  ) {
     redirect('/admin/products/new?error=invalid');
   }
 
@@ -228,9 +285,15 @@ export async function createProductAction(formData: FormData) {
     categoryId,
     requestedCollectionId,
   );
-  const slug = await uniqueProductSlug(slugify(requestedSlug || name));
-  const sku = await uniqueSku(requestedSku || `PRD-${slug.toUpperCase()}`);
+  const id = crypto.randomUUID();
+  const slug = await uniqueProductSlug(
+    requestedSlug
+      ? slugify(requestedSlug)
+      : `${slugify(name)}-${id.slice(0, 8)}`,
+  );
+  const sku = requestedSku ? await uniqueSku(requestedSku) : null;
 
+  if (images.length === 0) redirect('/admin/products/new?error=invalid');
   for (const image of images) {
     if (!image.url || !isManagedMediaUrl(image.url)) {
       redirect('/admin/products/new?error=invalid');
@@ -239,8 +302,27 @@ export async function createProductAction(formData: FormData) {
 
   let product;
   try {
+    await saveR2Product(
+      await r2ProductFromForm({
+        id,
+        name,
+        priceDzd: Math.round(priceDzd),
+        stock,
+        status,
+        slug,
+        requestedSlug,
+        sku,
+        categoryId,
+        collectionId,
+        description,
+        details,
+        materials,
+        imageUrls: images.map((image) => image.url),
+      }),
+    );
     product = await prisma.product.create({
       data: {
+        id,
         name,
         slug,
         category,
@@ -278,7 +360,7 @@ export async function updateProductAction(formData: FormData) {
   const name = String(formData.get('name') ?? '').trim();
   const requestedSlug = String(formData.get('slug') ?? '').trim();
   const priceDzd = Number(formData.get('priceDzd'));
-  const nextStock = Math.max(0, Math.round(Number(formData.get('stock') ?? 0)));
+  const nextStock = Number(formData.get('stock'));
   const status = String(formData.get('status') ?? 'active');
   const description = String(formData.get('description') ?? '').trim();
   const details = String(formData.get('details') ?? '').trim();
@@ -291,8 +373,10 @@ export async function updateProductAction(formData: FormData) {
   if (
     !id ||
     !name ||
-    !Number.isFinite(priceDzd) ||
-    !Number.isFinite(nextStock)
+    !Number.isInteger(priceDzd) ||
+    priceDzd < 0 ||
+    !Number.isInteger(nextStock) ||
+    nextStock < 0
   ) {
     redirect(`/admin/products/${id}?error=invalid`);
   }
@@ -304,6 +388,8 @@ export async function updateProductAction(formData: FormData) {
   if (!existing) {
     redirect('/admin/products?error=missing');
   }
+  const bucketProduct = await getR2Product(id);
+  if (!bucketProduct) redirect('/admin/products?error=missing');
 
   const { category, categoryId } = await resolveCategory(formData);
   const collectionId = await resolveCollectionId(
@@ -311,11 +397,40 @@ export async function updateProductAction(formData: FormData) {
     requestedCollectionId,
   );
   const slug = await uniqueProductSlug(slugify(requestedSlug || name), id);
-  const sku = await uniqueSku(requestedSku || `PRD-${slug.toUpperCase()}`, id);
+  const sku = requestedSku ? await uniqueSku(requestedSku, id) : null;
   const imagePlan =
     images === null ? null : buildImagePlan(images, existing.images, name);
 
   const stockDelta = nextStock - existing.stock;
+
+  try {
+    const imageUrls = imagePlan
+      ? [...imagePlan.kept, ...imagePlan.created]
+          .sort((a, b) => a.sortOrder - b.sortOrder)
+          .map((image) => image.url)
+      : existing.images.map((image) => image.url);
+    await saveR2Product(
+      await r2ProductFromForm({
+        id,
+        name,
+        priceDzd: Math.round(priceDzd),
+        stock: nextStock,
+        status,
+        slug,
+        requestedSlug,
+        sku,
+        categoryId,
+        collectionId,
+        description,
+        details,
+        materials,
+        imageUrls,
+        previous: bucketProduct,
+      }),
+    );
+  } catch {
+    redirect(`/admin/products/${id}?error=save`);
+  }
 
   await prisma.product.update({
     where: { id },
@@ -374,7 +489,9 @@ export async function updateProductAction(formData: FormData) {
     });
 
     await Promise.all(
-      imagePlan.removed.map((image) => deleteManagedImage(image.url)),
+      imagePlan.removed.map((image) =>
+        deleteManagedImage(image.url).catch(() => undefined),
+      ),
     );
   }
 

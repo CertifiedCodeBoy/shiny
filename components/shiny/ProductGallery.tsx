@@ -25,8 +25,9 @@ export function ProductGallery({ product }: { product: Product }) {
               : `${product.name} — ${dict.product.detailView} ${activeIndex + 1}`
           }
           fill
-          unoptimized
           priority
+          placeholder="blur"
+          blurDataURL="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cfilter id='b'%3E%3CfeGaussianBlur stdDeviation='2'/%3E%3C/filter%3E%3Cpath fill='%23e8ded7' filter='url(%23b)' d='M0 0h8v8H0z'/%3E%3C/svg%3E"
           sizes="(min-width: 1024px) 55vw, 100vw"
           className="object-cover"
         />
@@ -57,8 +58,8 @@ export function ProductGallery({ product }: { product: Product }) {
                 src={image}
                 alt=""
                 fill
-                unoptimized
                 sizes="80px"
+                loading="lazy"
                 className="object-cover"
               />
             </button>
